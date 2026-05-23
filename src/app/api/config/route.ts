@@ -42,3 +42,11 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: 'Error al guardar configuración' }, { status: 500 });
   }
 }
+
+export async function PUT(req) {
+  const body = await req.json()
+
+  return Response.json({
+    success: true
+  })
+}
