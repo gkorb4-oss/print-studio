@@ -4,6 +4,17 @@ export { sql };
 
 export async function initDB() {
   await sql`
+    CREATE TABLE IF NOT EXISTS usuarios (
+      id            SERIAL PRIMARY KEY,
+      nombre        TEXT NOT NULL,
+      email         TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      activo        BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
+
+  await sql`
     CREATE TABLE IF NOT EXISTS ventas (
       id        SERIAL PRIMARY KEY,
       cliente   TEXT NOT NULL,
@@ -16,11 +27,11 @@ export async function initDB() {
 
   await sql`
     CREATE TABLE IF NOT EXISTS gastos (
-      id        SERIAL PRIMARY KEY,
+      id          SERIAL PRIMARY KEY,
       descripcion TEXT NOT NULL,
-      categoria TEXT NOT NULL DEFAULT 'otro',
-      monto     NUMERIC(12,2) NOT NULL DEFAULT 0,
-      fecha     DATE NOT NULL DEFAULT CURRENT_DATE
+      categoria   TEXT NOT NULL DEFAULT 'otro',
+      monto       NUMERIC(12,2) NOT NULL DEFAULT 0,
+      fecha       DATE NOT NULL DEFAULT CURRENT_DATE
     );
   `;
 
@@ -37,7 +48,6 @@ export async function initDB() {
     );
   `;
 
-  // Fila única de configuración
   await sql`
     INSERT INTO configuracion (id) VALUES (1)
     ON CONFLICT (id) DO NOTHING;
