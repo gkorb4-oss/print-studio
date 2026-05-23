@@ -49,11 +49,11 @@ const EMPTY_CONFIG: Config = { fil_kg: 0, watts: 0, kwh: 0, costo_imp: 0, vida_u
 // ─── Componente principal ─────────────────────────────────────────────────────
 export default function Home() {
   const router = useRouter();
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("ps_theme");
-    const isDark = saved ? saved === "dark" : true;
+    const isDark = saved ? saved === "dark" : false;
     setDarkMode(isDark);
     document.body.classList.toggle("light", !isDark);
   }, []);

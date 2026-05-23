@@ -12,7 +12,7 @@ export async function GET() {
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function PUT(req: NextRequest) {
   try {
     await initDB();
     const body = await req.json();
@@ -42,4 +42,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Error al guardar configuración' }, { status: 500 });
   }
 }
-
