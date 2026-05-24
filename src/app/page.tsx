@@ -100,7 +100,7 @@ export default function Home() {
   const [horas, setHoras]         = useState(0);
   const [amortExtra, setAmortExtra] = useState(0);
   const [fallos, setFallos]       = useState(10);
-  const [margen, setMargen]       = useState(40);
+  const [margen, setMargen]       = useState(4);
   const [manoobra, setManoobra]   = useState(1000);
   const [hsTrab, setHsTrab]       = useState(0);
 
