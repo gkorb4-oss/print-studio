@@ -390,73 +390,13 @@ export default function Home() {
                   <div className="mb1 slider-group">
                     <div className="slider-header"><label>Tasa de fallos</label><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent)' }}>{fallos}%</span></div>
                     <input type="range" min={0} max={60} value={fallos} onChange={e => setFallos(+e.target.value)} /></div>
-                  <div className="mb1 slider-group">
-  <div className="slider-header">
-    <label>Margen de ganancia</label>
-    <span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent2)' }}>
-      {margen * 100}%
-    </span>
-  </div>
-  <input type="number" inputMode="numeric" min={0} max={3} step={1} value={margen} onChange={e => setMargen(+e.target.value || 0)}
-    style={{
-      width: '100%',
-      padding: '6px 8px',
-      border: '1px solid #ddd',
-      borderRadius: '4px',
-      backgroundColor: 'white',
-      marginBottom: '8px' /* Espacio entre el input y los botones */
-    }}
-    placeholder="Ej: 4 = 400%"
-  />
-
-  {/* 🆕 BOTONES NUEVOS */}
-  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-    <button
-      type="button"
-      onClick={() => setMargen(3)}
-      style={{
-        padding: '4px 10px',
-        fontSize: 12,
-        border: 'none',
-        borderRadius: '4px',
-        backgroundColor: '#e0e0e0',
-        cursor: 'pointer'
-      }}
-    >
-      Mayorista 3x
-    </button>
-
-    <button
-      type="button"
-      onClick={() => setMargen(4)}
-      style={{
-        padding: '4px 10px',
-        fontSize: 12,
-        border: 'none',
-        borderRadius: '4px',
-        backgroundColor: '#e0e0e0',
-        cursor: 'pointer'
-      }}
-    >
-      Minorista 4x
-    </button>
-
-    <button
-      type="button"
-      onClick={() => setMargen(5)}
-      style={{
-        padding: '4px 10px',
-        fontSize: 12,
-        border: 'none',
-        borderRadius: '4px',
-        backgroundColor: '#e0e0e0',
-        cursor: 'pointer'
-      }}
-    >
-      Llavero 5x
-    </button>
-  </div>
-</div>
+                 <div className="mb1"><label>Margen de ganancia</label>
+                    <div className="input-prefix"><span>x</span><input type="number" inputMode="numeric" min={0} max={30} step={1} value={margen} onChange={e => setMargen(+e.target.value || 0)} /></div></div>
+                    <div className="mb1" style={{display:'flex', gap:'8px', marginTop:'4px'}}>
+                    <button type="button" className="btn" onClick={()=>setMargen(3)}>Mayorista 3x</button>
+                    <button type="button" className="btn" onClick={()=>setMargen(4)}>Minorista 4x</button>
+                    <button type="button" className="btn" onClick={()=>setMargen(5)}>Llavero 5x</button>
+                    </div>
 
 
                   <div className="mb1"><label>Tarifa mano de obra ($/h)</label>
