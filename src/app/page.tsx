@@ -209,7 +209,7 @@ export default function Home() {
     if (savingCfg) return;
     setSavingCfg(true);
     try {
-      const res = await fetch('/api/config?v=2', {
+      const res = await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(cfgForm),
