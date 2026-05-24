@@ -95,6 +95,7 @@ export default function Home() {
   // Cotizador
   const [filamento, setFilamento] = useState(0);
   const [gramos, setGramos]       = useState(0);
+  const [cambiosColor, setCambiosColor] = useState(0);
   const [insumos, setInsumos]     = useState(0);
   const [horas, setHoras]         = useState(0);
   const [amortExtra, setAmortExtra] = useState(0);
@@ -182,7 +183,9 @@ export default function Home() {
   // Cotizador
   const elecH    = calcElecH(config);
   const amortH   = calcAmortH(config);
-  const material  = filamento * gramos + insumos;
+  const grCambios = cambiosColor * 0.62;
+  const totalGramos = gramos + grCambios;
+  const material  = filamento * totalGramos + insumos;
   const electrico = elecH * horas;
   const amortiz   = amortH * horas + amortExtra;
   const labor     = manoobra * hsTrab;
@@ -347,7 +350,7 @@ export default function Home() {
           <>
             <div className="section-header">
               <div><div className="section-title">Cotizador</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
-              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setInsumos(0); setHoras(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setCambiosColor(0); setInsumos(0); setHoras(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
             </div>
             <div className="grid-2">
               <div>
@@ -357,6 +360,12 @@ export default function Home() {
                     <div className="input-prefix"><span>$</span><input type="number" value={filamento} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Gramos usados</label>
                     <input type="number" value={gramos} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
+                  <div className="mb1"><label>Cambios de color (0.62g por cambio)</label>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <input type="number" value={cambiosColor} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
+                      {cambiosColor > 0 && <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>+{grCambios.toFixed(2)}g</span>}
+                    </div>
+                  </div>
                   <div className="mb1"><label>Insumos extras ($)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={insumos} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
                 </div>
@@ -395,7 +404,15 @@ export default function Home() {
                   <div className="card-title" style={{ marginBottom: '0.5rem' }}>Precio sugerido</div>
                   <div className="result-total">{fmt(precio)}</div>
                   <ul className="result-breakdown">
-                    {[['Material + insumos', fmt(material)], ['Electricidad', fmt(electrico)], ['Amortización', fmt(amortiz)], ['Mano de obra', fmt(labor)], [`Costo con fallos (${fallos}%)`, fmt(conFallos)], [`Margen (${margen}%)`, fmt(precio - conFallos)]].map(([k, v]) => (
+                    {[
+                      [`Material + insumos (${totalGramos.toFixed(2)}g)`, fmt(material)],
+                      cambiosColor > 0 ? [`  ↳ Cambios de color (${cambiosColor}×0.62g)`, fmt(filamento * grCambios)] : null,
+                      ['Electricidad', fmt(electrico)],
+                      ['Amortización', fmt(amortiz)],
+                      ['Mano de obra', fmt(labor)],
+                      [`Costo con fallos (${fallos}%)`, fmt(conFallos)],
+                      [`Margen (${margen}%)`, fmt(precio - conFallos)]
+                    ].filter(Boolean).map(([k, v]) => (
                       <li key={k}><span>{k}</span><span>{v}</span></li>
                     ))}
                   </ul>
