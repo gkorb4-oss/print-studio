@@ -327,3 +327,47 @@ body.light .filter-chip:hover, body.light .filter-chip.on {
   border-radius: 50%; animation: spin 0.6s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── MENÚ MÓVIL ── */
+.nav-desktop { display: flex; align-items: center; }
+.nav-mobile  { display: none; align-items: center; gap: 10px; }
+.nav-current { font-size: 13px; font-weight: 500; color: var(--text); }
+.nav-salir   { margin-left: 0.5rem; }
+
+.hamburger {
+  background: var(--surface2); border: 0.5px solid var(--border2);
+  border-radius: var(--radius-sm); width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer; color: var(--text);
+  transition: background 0.15s;
+}
+.hamburger:hover { background: var(--border2); }
+
+.mobile-menu {
+  position: fixed; top: 56px; left: 0; right: 0; z-index: 99;
+  background: var(--surface);
+  border-bottom: 0.5px solid var(--border2);
+  display: flex; flex-direction: column;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.mobile-menu-item {
+  background: none; border: none; border-bottom: 0.5px solid var(--border);
+  padding: 14px 1.5rem; text-align: left;
+  font-family: var(--font); font-size: 14px; color: var(--muted);
+  cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.mobile-menu-item:last-child { border-bottom: none; }
+.mobile-menu-item:hover { background: var(--surface2); color: var(--text); }
+.mobile-menu-item.active { color: var(--accent); background: rgba(232,255,71,0.05); }
+
+/* Filtro de mes */
+.mes-filter { }
+.mes-filter label { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; display: block; }
+
+@media (max-width: 680px) {
+  .nav-desktop { display: none; }
+  .nav-mobile  { display: flex; }
+  .nav-salir   { display: none; }
+  .logo        { display: block; font-size: 11px; }
+  main         { padding: 1.5rem 1rem 4rem; }
+}

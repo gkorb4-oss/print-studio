@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
-// ─── Tipos ───────────────────────────────────────────────────────────────────
 interface Venta {
   id: number; cliente: string; detalle: string;
   precio: number; estado: 'proceso' | 'impreso' | 'entregado' | 'pagado'; fecha: string;
@@ -21,7 +20,6 @@ interface Usuario {
 type Tab = 'cotizador' | 'ventas' | 'gastos' | 'config' | 'usuarios';
 type EstadoVenta = 'proceso' | 'impreso' | 'entregado' | 'pagado';
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 const fmt = (n: number) => '$' + n.toFixed(2);
 const fmtFecha = (iso: string) => {
   const d = new Date(iso);
@@ -46,32 +44,53 @@ const catColors: Record<string, string> = {
 };
 const EMPTY_CONFIG: Config = { fil_kg: 0, watts: 0, kwh: 0, costo_imp: 0, vida_util: 2000, amort_directa: 0 };
 
-// ─── Componente principal ─────────────────────────────────────────────────────
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function getMesesDisponibles(items: { fecha: string }[]) {
+  const set = new Set<string>();
+  items.forEach(i => {
+    const d = new Date(i.fecha);
+    set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  });
+  return Array.from(set).sort((a, b) => b.localeCompare(a));
+}
+
+function labelMes(ym: string) {
+  const [y, m] = ym.split('-');
+  return `${MESES[parseInt(m) - 1]} ${y}`;
+}
+
 export default function Home() {
   const router = useRouter();
   const [darkMode, setDarkMode] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("ps_theme");
-    const isDark = saved ? saved === "dark" : false;
+    const saved = localStorage.getItem('ps_theme');
+    const isDark = saved ? saved === 'dark' : false;
     setDarkMode(isDark);
-    document.body.classList.toggle("light", !isDark);
+    document.body.classList.toggle('light', !isDark);
   }, []);
 
   const toggleTheme = () => {
     const next = !darkMode;
     setDarkMode(next);
-    document.body.classList.toggle("light", !next);
-    localStorage.setItem("ps_theme", next ? "dark" : "light");
+    document.body.classList.toggle('light', !next);
+    localStorage.setItem('ps_theme', next ? 'dark' : 'light');
   };
+
   const [tab, setTab] = useState<Tab>('cotizador');
-  const [ventas, setVentas]   = useState<Venta[]>([]);
-  const [gastos, setGastos]   = useState<Gasto[]>([]);
-  const [config, setConfig]   = useState<Config>(EMPTY_CONFIG);
+  const [ventas, setVentas]     = useState<Venta[]>([]);
+  const [gastos, setGastos]     = useState<Gasto[]>([]);
+  const [config, setConfig]     = useState<Config>(EMPTY_CONFIG);
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [filtro, setFiltro]   = useState('todos');
-  const [loading, setLoading] = useState(false);
+  const [filtro, setFiltro]     = useState('todos');
+  const [loading, setLoading]   = useState(false);
   const [cfgSaved, setCfgSaved] = useState(false);
+
+  // Filtros de fecha
+  const [filtroMesVentas, setFiltroMesVentas] = useState('todos');
+  const [filtroMesGastos, setFiltroMesGastos] = useState('todos');
 
   // Cotizador
   const [filamento, setFilamento] = useState(0);
@@ -85,26 +104,26 @@ export default function Home() {
   const [hsTrab, setHsTrab]       = useState(0);
 
   // Modal venta
-  const [modalVenta, setModalVenta] = useState(false);
-  const [vCliente, setVCliente]     = useState('');
-  const [vDetalle, setVDetalle]     = useState('');
-  const [vPrecio, setVPrecio]       = useState(0);
-  const [vEstado, setVEstado]       = useState<EstadoVenta>('proceso');
+  const [modalVenta, setModalVenta]   = useState(false);
+  const [vCliente, setVCliente]       = useState('');
+  const [vDetalle, setVDetalle]       = useState('');
+  const [vPrecio, setVPrecio]         = useState(0);
+  const [vEstado, setVEstado]         = useState<EstadoVenta>('proceso');
   const [savingVenta, setSavingVenta] = useState(false);
 
   // Modal gasto
-  const [modalGasto, setModalGasto] = useState(false);
-  const [gDesc, setGDesc]   = useState('');
-  const [gCat, setGCat]     = useState('material');
-  const [gMonto, setGMonto] = useState(0);
-  const [gFecha, setGFecha] = useState('');
+  const [modalGasto, setModalGasto]   = useState(false);
+  const [gDesc, setGDesc]     = useState('');
+  const [gCat, setGCat]       = useState('material');
+  const [gMonto, setGMonto]   = useState(0);
+  const [gFecha, setGFecha]   = useState('');
   const [savingGasto, setSavingGasto] = useState(false);
 
-  // Config form
+  // Config
   const [cfgForm, setCfgForm]     = useState<Config>(EMPTY_CONFIG);
   const [savingCfg, setSavingCfg] = useState(false);
 
-  // Modal usuario
+  // Usuario
   const [modalUsuario, setModalUsuario]   = useState(false);
   const [uNombre, setUNombre]             = useState('');
   const [uEmail, setUEmail]               = useState('');
@@ -112,14 +131,13 @@ export default function Home() {
   const [savingUsuario, setSavingUsuario] = useState(false);
   const [uError, setUError]               = useState('');
 
-  // Modal cambiar contraseña
-  const [modalPwd, setModalPwd]     = useState(false);
-  const [pwdUserId, setPwdUserId]   = useState(0);
-  const [pwdNombre, setPwdNombre]   = useState('');
-  const [newPwd, setNewPwd]         = useState('');
-  const [savingPwd, setSavingPwd]   = useState(false);
+  // Cambiar contraseña
+  const [modalPwd, setModalPwd]   = useState(false);
+  const [pwdUserId, setPwdUserId] = useState(0);
+  const [pwdNombre, setPwdNombre] = useState('');
+  const [newPwd, setNewPwd]       = useState('');
+  const [savingPwd, setSavingPwd] = useState(false);
 
-  // ── Fetch inicial ─────────────────────────────────────────────────────────
   useEffect(() => {
     fetch('/api/config').then(r => r.json()).then((data: Config) => {
       if (data?.fil_kg !== undefined) {
@@ -128,17 +146,23 @@ export default function Home() {
     });
   }, []);
 
-  const fetchVentas   = useCallback(() => {
+  const fetchVentas = useCallback(() => {
     setLoading(true);
-    fetch('/api/ventas').then(r => r.json()).then((d: Venta[]) => { setVentas(Array.isArray(d) ? d : []); setLoading(false); });
+    fetch('/api/ventas').then(r => r.json()).then((d: Venta[]) => {
+      setVentas(Array.isArray(d) ? d : []); setLoading(false);
+    });
   }, []);
-  const fetchGastos   = useCallback(() => {
+  const fetchGastos = useCallback(() => {
     setLoading(true);
-    fetch('/api/gastos').then(r => r.json()).then((d: Gasto[]) => { setGastos(Array.isArray(d) ? d : []); setLoading(false); });
+    fetch('/api/gastos').then(r => r.json()).then((d: Gasto[]) => {
+      setGastos(Array.isArray(d) ? d : []); setLoading(false);
+    });
   }, []);
   const fetchUsuarios = useCallback(() => {
     setLoading(true);
-    fetch('/api/usuarios').then(r => r.json()).then((d: Usuario[]) => { setUsuarios(Array.isArray(d) ? d : []); setLoading(false); });
+    fetch('/api/usuarios').then(r => r.json()).then((d: Usuario[]) => {
+      setUsuarios(Array.isArray(d) ? d : []); setLoading(false);
+    });
   }, []);
 
   useEffect(() => {
@@ -148,15 +172,16 @@ export default function Home() {
     if (tab === 'usuarios') fetchUsuarios();
   }, [tab]);
 
-  // ── Logout ────────────────────────────────────────────────────────────────
+  const goTab = (t: Tab) => { setTab(t); setMenuOpen(false); };
+
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
   };
 
-  // ── Cotizador ─────────────────────────────────────────────────────────────
-  const elecH   = calcElecH(config);
-  const amortH  = calcAmortH(config);
+  // Cotizador
+  const elecH    = calcElecH(config);
+  const amortH   = calcAmortH(config);
   const material  = filamento * gramos + insumos;
   const electrico = elecH * horas;
   const amortiz   = amortH * horas + amortExtra;
@@ -166,7 +191,6 @@ export default function Home() {
   const precio    = conFallos * (1 + margen / 100);
   const ganancia  = precio - base;
 
-  // ── Ventas ────────────────────────────────────────────────────────────────
   const guardarVenta = async () => {
     if (!vCliente.trim()) return alert('Ingresá el nombre del cliente.');
     setSavingVenta(true);
@@ -187,7 +211,6 @@ export default function Home() {
     await fetch(`/api/ventas/${id}`, { method: 'DELETE' }); fetchVentas();
   };
 
-  // ── Gastos ────────────────────────────────────────────────────────────────
   const guardarGasto = async () => {
     if (!gDesc.trim()) return alert('Ingresá una descripción.');
     if (gMonto <= 0) return alert('El monto debe ser mayor a 0.');
@@ -204,7 +227,6 @@ export default function Home() {
     await fetch(`/api/gastos/${id}`, { method: 'DELETE' }); fetchGastos();
   };
 
-  // ── Config ────────────────────────────────────────────────────────────────
   const guardarConfig = async () => {
     if (savingCfg) return;
     setSavingCfg(true);
@@ -216,19 +238,16 @@ export default function Home() {
       });
       if (!res.ok) throw new Error('Error ' + res.status);
       const data: Config = await res.json();
-      setConfig(data);
-      setFilamento(calcFilG(data));
-      setCfgSaved(true);
-      setTimeout(() => setCfgSaved(false), 3000);
+      setConfig(data); setFilamento(calcFilG(data));
+      setCfgSaved(true); setTimeout(() => setCfgSaved(false), 3000);
     } catch (e) {
       console.error('Error guardando config:', e);
-      alert('No se pudo guardar la configuración. Revisá la consola.');
+      alert('No se pudo guardar la configuración.');
     } finally {
       setSavingCfg(false);
     }
   };
 
-  // ── Usuarios ──────────────────────────────────────────────────────────────
   const guardarUsuario = async () => {
     if (!uNombre || !uEmail || !uPassword) { setUError('Completá todos los campos.'); return; }
     setSavingUsuario(true); setUError('');
@@ -247,7 +266,7 @@ export default function Home() {
     fetchUsuarios();
   };
   const eliminarUsuario = async (id: number) => {
-    if (!confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.')) return;
+    if (!confirm('¿Eliminar este usuario?')) return;
     await fetch(`/api/usuarios/${id}`, { method: 'DELETE' }); fetchUsuarios();
   };
   const cambiarPassword = async () => {
@@ -257,53 +276,86 @@ export default function Home() {
     setSavingPwd(false); setModalPwd(false); setNewPwd('');
   };
 
-  // ── Stats ─────────────────────────────────────────────────────────────────
-  const totalVentas = ventas.reduce((a, v) => a + Number(v.precio), 0);
-  const cobrado     = ventas.filter(v => v.estado === 'pagado').reduce((a, v) => a + Number(v.precio), 0);
-  const activos     = ventas.filter(v => ['proceso', 'impreso'].includes(v.estado)).length;
-  const ventasFiltradas = filtro === 'todos' ? ventas : ventas.filter(v => v.estado === filtro);
-  const totalGastos = gastos.reduce((a, g) => a + Number(g.monto), 0);
-  const now = new Date();
-  const gastosMes = gastos.filter(g => { const d = new Date(g.fecha); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).reduce((a, g) => a + Number(g.monto), 0);
+  // Stats ventas (con filtro de mes)
+  const mesesVentas = getMesesDisponibles(ventas);
+  const ventasPorMes = filtroMesVentas === 'todos' ? ventas
+    : ventas.filter(v => { const d = new Date(v.fecha); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` === filtroMesVentas; });
+  const ventasFiltradas = filtro === 'todos' ? ventasPorMes : ventasPorMes.filter(v => v.estado === filtro);
+  const totalVentas = ventasPorMes.reduce((a, v) => a + Number(v.precio), 0);
+  const cobrado     = ventasPorMes.filter(v => v.estado === 'pagado').reduce((a, v) => a + Number(v.precio), 0);
+  const activos     = ventasPorMes.filter(v => ['proceso', 'impreso'].includes(v.estado)).length;
+
+  // Stats gastos (con filtro de mes)
+  const mesesGastos = getMesesDisponibles(gastos);
+  const gastosPorMes = filtroMesGastos === 'todos' ? gastos
+    : gastos.filter(g => { const d = new Date(g.fecha); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` === filtroMesGastos; });
+  const totalGastos = gastosPorMes.reduce((a, g) => a + Number(g.monto), 0);
+
   const previewFilG   = calcFilG(cfgForm);
   const previewElecH  = calcElecH(cfgForm);
   const previewAmortH = calcAmortH(cfgForm);
 
-  // ─────────────────────────────────────────────────────────────────────────
+  const tabLabels: Record<Tab, string> = {
+    cotizador: '🧮 Cotizador', ventas: '📦 Ventas',
+    gastos: '💸 Gastos', config: '⚙ Config', usuarios: '👥 Usuarios',
+  };
+
   return (
     <>
-      {/* NAV */}
+      {/* ══════ NAV ══════ */}
       <nav>
         <div className="logo">◈ Print Studio</div>
-        {(['cotizador', 'ventas', 'gastos', 'config', 'usuarios'] as Tab[]).map(t => (
-          <button key={t} className={`nav-tab${tab === t ? ' active' : ''}`} onClick={() => setTab(t)}>
-            {t === 'config' ? '⚙ Config' : t === 'usuarios' ? '👥 Usuarios' : t.charAt(0).toUpperCase() + t.slice(1)}
+
+        {/* Desktop tabs */}
+        <div className="nav-desktop">
+          {(['cotizador','ventas','gastos','config','usuarios'] as Tab[]).map(t => (
+            <button key={t} className={`nav-tab${tab === t ? ' active' : ''}`} onClick={() => goTab(t)}>
+              {tabLabels[t]}
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile: tab actual + hamburger */}
+        <div className="nav-mobile">
+          <span className="nav-current">{tabLabels[tab]}</span>
+          <button className="hamburger" onClick={() => setMenuOpen(o => !o)} aria-label="Menú">
+            {menuOpen ? '✕' : '☰'}
           </button>
-        ))}
-        <button className="theme-btn" onClick={toggleTheme} title={darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}>
+        </div>
+
+        <button className="theme-btn" onClick={toggleTheme}>
           {darkMode ? '☀️' : '🌙'}
         </button>
-        <button className="btn btn-secondary btn-sm" style={{ marginLeft: '0.5rem', fontSize: 12 }} onClick={logout}>
-          Salir
-        </button>
+        <button className="btn btn-secondary btn-sm nav-salir" onClick={logout}>Salir</button>
       </nav>
+
+      {/* Menú desplegable móvil */}
+      {menuOpen && (
+        <div className="mobile-menu">
+          {(['cotizador','ventas','gastos','config','usuarios'] as Tab[]).map(t => (
+            <button key={t} className={`mobile-menu-item${tab === t ? ' active' : ''}`} onClick={() => goTab(t)}>
+              {tabLabels[t]}
+            </button>
+          ))}
+        </div>
+      )}
 
       <main>
 
-        {/* ══════════ COTIZADOR ══════════ */}
+        {/* ══════ COTIZADOR ══════ */}
         {tab === 'cotizador' && (
           <>
             <div className="section-header">
-              <div><div className="section-title">Cotizador de impresión</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
+              <div><div className="section-title">Cotizador</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
               <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setInsumos(0); setHoras(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
             </div>
             <div className="grid-2">
               <div>
                 <div className="card">
                   <div className="card-title">Materiales e insumos</div>
-                  <div className="mb1"><label>Costo de filamento / material ($ por gramo)</label>
+                  <div className="mb1"><label>Costo de filamento ($ por gramo)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={filamento} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
-                  <div className="mb1"><label>Gramos usados en la pieza</label>
+                  <div className="mb1"><label>Gramos usados</label>
                     <input type="number" value={gramos} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
                   <div className="mb1"><label>Insumos extras ($)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={insumos} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
@@ -319,7 +371,7 @@ export default function Home() {
                         <div key={k}><div style={{ fontSize: 10, color: 'var(--muted2)', marginBottom: 2 }}>{k}</div><div style={{ fontFamily: 'var(--mono)', fontSize: 13 }}>{v}</div></div>
                       ))}
                     </div>
-                    <button className="btn btn-secondary btn-sm" style={{ marginTop: 10, fontSize: 11 }} onClick={() => setTab('config')}>Editar en configuración →</button>
+                    <button className="btn btn-secondary btn-sm" style={{ marginTop: 10, fontSize: 11 }} onClick={() => goTab('config')}>Editar en configuración →</button>
                   </div>
                   <div className="mb1"><label>Amortización extra por trabajo ($)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={amortExtra} min={0} step={0.01} onChange={e => setAmortExtra(+e.target.value)} /></div></div>
@@ -334,13 +386,13 @@ export default function Home() {
                     <input type="range" min={0} max={300} value={margen} onChange={e => setMargen(+e.target.value)} /></div>
                   <div className="mb1"><label>Tarifa mano de obra ($/h)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={manoobra} min={0} step={0.01} onChange={e => setManoobra(+e.target.value)} /></div></div>
-                  <div className="mb1"><label>Horas de trabajo (diseño, post-proceso…)</label>
+                  <div className="mb1"><label>Horas de trabajo</label>
                     <input type="number" value={hsTrab} min={0} step={0.5} onChange={e => setHsTrab(+e.target.value)} /></div>
                 </div>
               </div>
               <div>
                 <div className="result-box">
-                  <div className="card-title" style={{ marginBottom: '0.5rem' }}>Precio sugerido de venta</div>
+                  <div className="card-title" style={{ marginBottom: '0.5rem' }}>Precio sugerido</div>
                   <div className="result-total">{fmt(precio)}</div>
                   <ul className="result-breakdown">
                     {[['Material + insumos', fmt(material)], ['Electricidad', fmt(electrico)], ['Amortización', fmt(amortiz)], ['Mano de obra', fmt(labor)], [`Costo con fallos (${fallos}%)`, fmt(conFallos)], [`Margen (${margen}%)`, fmt(precio - conFallos)]].map(([k, v]) => (
@@ -358,36 +410,50 @@ export default function Home() {
                 </div>
                 <div className="card mt1" style={{ background: 'rgba(232,255,71,0.03)', borderColor: 'rgba(232,255,71,0.12)' }}>
                   <div className="card-title">¿Cómo usar este precio?</div>
-                  <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.7 }}>Anotá el precio sugerido y registrá la venta manualmente desde <strong style={{ color: 'var(--text)' }}>Ventas</strong>.</p>
+                  <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.7 }}>Anotá el precio y registrá la venta manualmente desde <strong style={{ color: 'var(--text)' }}>Ventas</strong>.</p>
                 </div>
               </div>
             </div>
           </>
         )}
 
-        {/* ══════════ VENTAS ══════════ */}
+        {/* ══════ VENTAS ══════ */}
         {tab === 'ventas' && (
           <>
             <div className="section-header">
-              <div><div className="section-title">Registro de ventas</div><div className="section-sub">Seguí el estado de cada pedido</div></div>
+              <div><div className="section-title">Ventas</div><div className="section-sub">Seguí el estado de cada pedido</div></div>
               <button className="btn btn-primary" onClick={() => setModalVenta(true)}>+ Nueva venta</button>
             </div>
+
+            {/* Filtro de mes */}
+            <div className="mes-filter mb1">
+              <label style={{ marginBottom: 6 }}>Período</label>
+              <div className="filter-row" style={{ marginBottom: 0 }}>
+                <div className={`filter-chip${filtroMesVentas === 'todos' ? ' on' : ''}`} onClick={() => setFiltroMesVentas('todos')}>Todos</div>
+                {mesesVentas.map(m => (
+                  <div key={m} className={`filter-chip${filtroMesVentas === m ? ' on' : ''}`} onClick={() => setFiltroMesVentas(m)}>{labelMes(m)}</div>
+                ))}
+              </div>
+            </div>
+
             <div className="grid-4 mb1">
               {[['Total ventas', fmt(totalVentas), 'accent'], ['Cobrado', fmt(cobrado), 'success'], ['Por cobrar', fmt(totalVentas - cobrado), 'warn'], ['Pedidos activos', String(activos), '']].map(([label, val, cls]) => (
                 <div className="stat" key={label}><div className="stat-label">{label}</div><div className={`stat-value${cls ? ' ' + cls : ''}`}>{val}</div></div>
               ))}
             </div>
+
             <div className="filter-row">
               {['todos', 'proceso', 'impreso', 'entregado', 'pagado'].map(f => (
                 <div key={f} className={`filter-chip${filtro === f ? ' on' : ''}`} onClick={() => setFiltro(f)}>
-                  {f === 'todos' ? 'Todos' : estadoInfo[f as EstadoVenta]?.label}
+                  {f === 'todos' ? 'Todos los estados' : estadoInfo[f as EstadoVenta]?.label}
                 </div>
               ))}
             </div>
+
             {loading ? <div className="empty"><div className="spinner" /></div> : (
               <div className="scrollable"><div className="ventas-list">
                 {ventasFiltradas.length === 0 ? (
-                  <div className="empty"><div className="empty-icon">📦</div>No hay ventas {filtro === 'todos' ? 'registradas' : 'con este estado'}.</div>
+                  <div className="empty"><div className="empty-icon">📦</div>No hay ventas para este período.</div>
                 ) : ventasFiltradas.map(v => (
                   <div className="venta-card" key={v.id}>
                     <div className="venta-header">
@@ -413,24 +479,37 @@ export default function Home() {
           </>
         )}
 
-        {/* ══════════ GASTOS ══════════ */}
+        {/* ══════ GASTOS ══════ */}
         {tab === 'gastos' && (
           <>
             <div className="section-header">
-              <div><div className="section-title">Registro de gastos</div><div className="section-sub">Controlá tus egresos</div></div>
+              <div><div className="section-title">Gastos</div><div className="section-sub">Controlá tus egresos</div></div>
               <button className="btn btn-primary" onClick={() => { setGFecha(new Date().toISOString().split('T')[0]); setModalGasto(true); }}>+ Nuevo gasto</button>
             </div>
+
+            {/* Filtro de mes */}
+            <div className="mes-filter mb1">
+              <label style={{ marginBottom: 6 }}>Período</label>
+              <div className="filter-row" style={{ marginBottom: 0 }}>
+                <div className={`filter-chip${filtroMesGastos === 'todos' ? ' on' : ''}`} onClick={() => setFiltroMesGastos('todos')}>Todos</div>
+                {mesesGastos.map(m => (
+                  <div key={m} className={`filter-chip${filtroMesGastos === m ? ' on' : ''}`} onClick={() => setFiltroMesGastos(m)}>{labelMes(m)}</div>
+                ))}
+              </div>
+            </div>
+
             <div className="grid-3 mb1">
-              {[['Total gastado', '$' + totalGastos.toFixed(2), 'danger'], ['Este mes', '$' + gastosMes.toFixed(2), 'warn'], ['Registrados', String(gastos.length), '']].map(([label, val, cls]) => (
+              {[['Total período', '$' + totalGastos.toFixed(2), 'danger'], ['Registros', String(gastosPorMes.length), ''], ['Total histórico', '$' + gastos.reduce((a,g) => a + Number(g.monto), 0).toFixed(2), 'warn']].map(([label, val, cls]) => (
                 <div className="stat" key={label}><div className="stat-label">{label}</div><div className={`stat-value${cls ? ' ' + cls : ''}`}>{val}</div></div>
               ))}
             </div>
+
             <div className="card">
               <div className="card-title">Historial</div>
               {loading ? <div className="empty"><div className="spinner" /></div> : (
                 <div className="scrollable">
-                  {gastos.length === 0 ? <div className="empty"><div className="empty-icon">💸</div>No hay gastos registrados.</div>
-                  : [...gastos].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime()).map(g => (
+                  {gastosPorMes.length === 0 ? <div className="empty"><div className="empty-icon">💸</div>No hay gastos para este período.</div>
+                  : [...gastosPorMes].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime()).map(g => (
                     <div className="gasto-row" key={g.id}>
                       <span className="gasto-cat" style={{ color: catColors[g.categoria] ?? '#888' }}>{g.categoria}</span>
                       <span className="gasto-desc">{g.descripcion}</span>
@@ -445,7 +524,7 @@ export default function Home() {
           </>
         )}
 
-        {/* ══════════ CONFIGURACIÓN ══════════ */}
+        {/* ══════ CONFIG ══════ */}
         {tab === 'config' && (
           <>
             <div className="section-header">
@@ -454,10 +533,10 @@ export default function Home() {
             <div className="grid-2">
               <div>
                 <div className="card">
-                  <div className="card-title">Filamento / material</div>
+                  <div className="card-title">Filamento</div>
                   <div className="mb1"><label>Precio del filamento ($ por kg)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={cfgForm.fil_kg} min={0} step={0.01} onChange={e => setCfgForm(f => ({ ...f, fil_kg: +e.target.value }))} /></div></div>
-                  <div className="mb1" style={{ background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', padding: '10px 14px' }}>
+                  <div style={{ background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', padding: '10px 14px' }}>
                     <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>$ por gramo</div>
                     <div style={{ fontFamily: 'var(--mono)', fontSize: 18, color: 'var(--accent)' }}>${previewFilG.toFixed(4)}</div>
                   </div>
@@ -466,7 +545,7 @@ export default function Home() {
                   <div className="card-title">Consumo eléctrico</div>
                   <div className="mb1"><label>Consumo de la impresora (W)</label>
                     <input type="number" value={cfgForm.watts} min={0} step={10} onChange={e => setCfgForm(f => ({ ...f, watts: +e.target.value }))} /></div>
-                  <div className="mb1"><label>Precio de la electricidad ($ por kWh)</label>
+                  <div className="mb1"><label>Precio electricidad ($ por kWh)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={cfgForm.kwh} min={0} step={0.01} onChange={e => setCfgForm(f => ({ ...f, kwh: +e.target.value }))} /></div></div>
                   <div style={{ background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', padding: '10px 14px' }}>
                     <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>Costo eléctrico por hora</div>
@@ -476,7 +555,7 @@ export default function Home() {
               </div>
               <div>
                 <div className="card">
-                  <div className="card-title">Amortización de equipos</div>
+                  <div className="card-title">Amortización</div>
                   <div className="mb1"><label>Costo total de la impresora ($)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={cfgForm.costo_imp} min={0} step={1} onChange={e => setCfgForm(f => ({ ...f, costo_imp: +e.target.value }))} /></div></div>
                   <div className="mb1"><label>Vida útil estimada (horas)</label>
@@ -509,36 +588,32 @@ export default function Home() {
           </>
         )}
 
-        {/* ══════════ USUARIOS ══════════ */}
+        {/* ══════ USUARIOS ══════ */}
         {tab === 'usuarios' && (
           <>
             <div className="section-header">
-              <div><div className="section-title">Usuarios</div><div className="section-sub">Gestioná quién tiene acceso a la app</div></div>
+              <div><div className="section-title">Usuarios</div><div className="section-sub">Gestioná el acceso a la app</div></div>
               <button className="btn btn-primary" onClick={() => { setUError(''); setModalUsuario(true); }}>+ Nuevo usuario</button>
             </div>
             {loading ? <div className="empty"><div className="spinner" /></div> : (
               <div className="card">
                 <div className="card-title">Usuarios registrados</div>
                 {usuarios.length === 0 ? (
-                  <div className="empty"><div className="empty-icon">👤</div>No hay usuarios. Creá el primero.</div>
+                  <div className="empty"><div className="empty-icon">👤</div>No hay usuarios.</div>
                 ) : usuarios.map(u => (
-                  <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '0.5px solid var(--border)' }}>
+                  <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '0.5px solid var(--border)', flexWrap: 'wrap' }}>
                     <div style={{ width: 36, height: 36, borderRadius: '50%', background: u.activo ? 'rgba(232,255,71,0.12)' : 'rgba(136,136,128,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 500, color: u.activo ? 'var(--accent)' : 'var(--muted)', flexShrink: 0 }}>
                       {initiales(u.nombre)}
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 500, fontSize: 14 }}>{u.nombre}</div>
+                    <div style={{ flex: 1, minWidth: 120 }}>
+                      <div style={{ fontWeight: 500 }}>{u.nombre}</div>
                       <div style={{ fontSize: 12, color: 'var(--muted)' }}>{u.email}</div>
                     </div>
                     <div style={{ fontSize: 11, padding: '3px 10px', borderRadius: 20, background: u.activo ? 'rgba(78,204,163,0.12)' : 'rgba(255,94,87,0.1)', color: u.activo ? 'var(--success)' : 'var(--danger)' }}>
                       {u.activo ? 'Activo' : 'Inactivo'}
                     </div>
-                    <button className="btn btn-secondary btn-sm" onClick={() => toggleActivo(u.id, !u.activo)}>
-                      {u.activo ? 'Desactivar' : 'Activar'}
-                    </button>
-                    <button className="btn btn-secondary btn-sm" onClick={() => { setPwdUserId(u.id); setPwdNombre(u.nombre); setNewPwd(''); setModalPwd(true); }}>
-                      Contraseña
-                    </button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => toggleActivo(u.id, !u.activo)}>{u.activo ? 'Desactivar' : 'Activar'}</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => { setPwdUserId(u.id); setPwdNombre(u.nombre); setNewPwd(''); setModalPwd(true); }}>Contraseña</button>
                     <button className="btn-icon" onClick={() => eliminarUsuario(u.id)}>✕</button>
                   </div>
                 ))}
@@ -546,7 +621,6 @@ export default function Home() {
             )}
           </>
         )}
-
       </main>
 
       {/* MODAL NUEVA VENTA */}
@@ -554,9 +628,9 @@ export default function Home() {
         <div className="modal">
           <div className="modal-title">Nueva venta</div>
           <div className="mb1"><label>Cliente</label><input type="text" value={vCliente} placeholder="Nombre del cliente" onChange={e => setVCliente(e.target.value)} /></div>
-          <div className="mb1"><label>Detalle del pedido</label><textarea value={vDetalle} placeholder="Descripción…" onChange={e => setVDetalle(e.target.value)} /></div>
-          <div className="mb1"><label>Precio de venta ($)</label><div className="input-prefix"><span>$</span><input type="number" value={vPrecio} min={0} step={0.01} onChange={e => setVPrecio(+e.target.value)} /></div></div>
-          <div className="mb1"><label>Estado inicial</label>
+          <div className="mb1"><label>Detalle</label><textarea value={vDetalle} placeholder="Descripción…" onChange={e => setVDetalle(e.target.value)} /></div>
+          <div className="mb1"><label>Precio ($)</label><div className="input-prefix"><span>$</span><input type="number" value={vPrecio} min={0} step={0.01} onChange={e => setVPrecio(+e.target.value)} /></div></div>
+          <div className="mb1"><label>Estado</label>
             <select value={vEstado} onChange={e => setVEstado(e.target.value as EstadoVenta)}>
               <option value="proceso">En proceso</option><option value="impreso">Impreso</option>
               <option value="entregado">Entregado</option><option value="pagado">Pagado</option>
@@ -564,7 +638,7 @@ export default function Home() {
           <div className="sep" />
           <div className="flex">
             <button className="btn btn-secondary" onClick={() => setModalVenta(false)}>Cancelar</button>
-            <button className="btn btn-primary ml-auto" onClick={guardarVenta} disabled={savingVenta}>{savingVenta ? 'Guardando...' : 'Guardar venta'}</button>
+            <button className="btn btn-primary ml-auto" onClick={guardarVenta} disabled={savingVenta}>{savingVenta ? 'Guardando...' : 'Guardar'}</button>
           </div>
         </div>
       </div>
@@ -586,7 +660,7 @@ export default function Home() {
           <div className="sep" />
           <div className="flex">
             <button className="btn btn-secondary" onClick={() => setModalGasto(false)}>Cancelar</button>
-            <button className="btn btn-primary ml-auto" onClick={guardarGasto} disabled={savingGasto}>{savingGasto ? 'Guardando...' : 'Guardar gasto'}</button>
+            <button className="btn btn-primary ml-auto" onClick={guardarGasto} disabled={savingGasto}>{savingGasto ? 'Guardando...' : 'Guardar'}</button>
           </div>
         </div>
       </div>
@@ -611,11 +685,11 @@ export default function Home() {
       <div className={`modal-overlay${modalPwd ? ' open' : ''}`} onClick={e => { if (e.target === e.currentTarget) setModalPwd(false); }}>
         <div className="modal">
           <div className="modal-title">Cambiar contraseña — {pwdNombre}</div>
-          <div className="mb1"><label>Nueva contraseña (mínimo 6 caracteres)</label><input type="password" value={newPwd} placeholder="••••••••" onChange={e => setNewPwd(e.target.value)} /></div>
+          <div className="mb1"><label>Nueva contraseña</label><input type="password" value={newPwd} placeholder="••••••••" onChange={e => setNewPwd(e.target.value)} /></div>
           <div className="sep" />
           <div className="flex">
             <button className="btn btn-secondary" onClick={() => setModalPwd(false)}>Cancelar</button>
-            <button className="btn btn-primary ml-auto" onClick={cambiarPassword} disabled={savingPwd}>{savingPwd ? 'Guardando...' : 'Cambiar contraseña'}</button>
+            <button className="btn btn-primary ml-auto" onClick={cambiarPassword} disabled={savingPwd}>{savingPwd ? 'Guardando...' : 'Cambiar'}</button>
           </div>
         </div>
       </div>
