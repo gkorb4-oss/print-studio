@@ -359,7 +359,7 @@ export default function Home() {
                   <div className="mb1"><label>Costo de filamento ($ por gramo)</label>
                     <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={filamento} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Gramos usados</label>
-                    <input type="number" value={gramos} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
+                    <input type="number" inputMode="numeric" value={gramos} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
                   <div className="mb1"><label>Cambios de color (0.62g por cambio)</label>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       <input type="number" inputMode="numeric" value={cambiosColor} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
