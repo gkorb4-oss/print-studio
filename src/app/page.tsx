@@ -404,15 +404,15 @@ export default function Home() {
                   <div className="card-title" style={{ marginBottom: '0.5rem' }}>Precio sugerido</div>
                   <div className="result-total">{fmt(precio)}</div>
                   <ul className="result-breakdown">
-                    {[
+                    {([
                       [`Material + insumos (${totalGramos.toFixed(2)}g)`, fmt(material)],
-                      cambiosColor > 0 ? [`  ↳ Cambios de color (${cambiosColor}×0.62g)`, fmt(filamento * grCambios)] : null,
+                      ...(cambiosColor > 0 ? [[`  ↳ Cambios de color (${cambiosColor}×0.62g)`, fmt(filamento * grCambios)]] : []),
                       ['Electricidad', fmt(electrico)],
                       ['Amortización', fmt(amortiz)],
                       ['Mano de obra', fmt(labor)],
                       [`Costo con fallos (${fallos}%)`, fmt(conFallos)],
                       [`Margen (${margen}%)`, fmt(precio - conFallos)]
-                    ].filter(Boolean).map(([k, v]) => (
+                    ] as [string, string][]).map(([k, v]) => (
                       <li key={k}><span>{k}</span><span>{v}</span></li>
                     ))}
                   </ul>
