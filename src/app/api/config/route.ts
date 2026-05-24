@@ -12,7 +12,7 @@ export async function GET() {
   }
 }
 
-export async function PUT(req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
     await initDB();
     const body = await req.json();
