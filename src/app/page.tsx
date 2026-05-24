@@ -397,19 +397,26 @@ export default function Home() {
       {margen * 100}%
     </span>
   </div>
-  <input type="number" inputMode="numeric" min={0} max={3} step={1} value={margen} onChange={e => setMargen(+e.target.value || 0)}
+  <input
+    type="number"
+    inputMode="numeric"
+    min={0}
+    max={30}
+    step={1}
+    value={margen}
+    onChange={e => setMargen(+e.target.value || 0)}
     style={{
       width: '100%',
       padding: '6px 8px',
-      border: '1px solid #ddd',
+      border: '1px solid var(--border)',       // ✅ Borde que cambia según modo
       borderRadius: '4px',
-      backgroundColor: 'white',
-      marginBottom: '8px' /* Espacio entre el input y los botones */
+      backgroundColor: 'var(--bg-input)',      // ✅ Fondo automático (oscuro/claro)
+      color: 'var(--text)',                    // ✅ Color de letra automático
+      marginBottom: '8px'
     }}
     placeholder="Ej: 4 = 400%"
   />
 
-  {/* 🆕 BOTONES NUEVOS */}
   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
     <button
       type="button"
@@ -417,9 +424,10 @@ export default function Home() {
       style={{
         padding: '4px 10px',
         fontSize: 12,
-        border: 'none',
+        border: '1px solid var(--border)',     // ✅ Borde dinámico
         borderRadius: '4px',
-        backgroundColor: '#e0e0e0',
+        backgroundColor: 'var(--bg-card)',      // ✅ Fondo de botón dinámico
+        color: 'var(--text)',                   // ✅ Texto dinámico
         cursor: 'pointer'
       }}
     >
@@ -432,9 +440,10 @@ export default function Home() {
       style={{
         padding: '4px 10px',
         fontSize: 12,
-        border: 'none',
+        border: '1px solid var(--border)',
         borderRadius: '4px',
-        backgroundColor: '#e0e0e0',
+        backgroundColor: 'var(--bg-card)',
+        color: 'var(--text)',
         cursor: 'pointer'
       }}
     >
@@ -447,9 +456,10 @@ export default function Home() {
       style={{
         padding: '4px 10px',
         fontSize: 12,
-        border: 'none',
+        border: '1px solid var(--border)',
         borderRadius: '4px',
-        backgroundColor: '#e0e0e0',
+        backgroundColor: 'var(--bg-card)',
+        color: 'var(--text)',
         cursor: 'pointer'
       }}
     >
@@ -457,7 +467,6 @@ export default function Home() {
     </button>
   </div>
 </div>
-
 
                   <div className="mb1"><label>Tarifa mano de obra ($/h)</label>
                     <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={manoobra} min={0} step={0.01} onChange={e => setManoobra(+e.target.value)} /></div></div>
