@@ -101,7 +101,7 @@ export default function Home() {
   const [amortExtra, setAmortExtra] = useState(0);
   const [fallos, setFallos]       = useState(10);
   const [margen, setMargen]       = useState(40);
-  const [manoobra, setManoobra]   = useState(0);
+  const [manoobra, setManoobra]   = useState(1000);
   const [hsTrab, setHsTrab]       = useState(0);
 
   // Modal venta
@@ -391,8 +391,80 @@ export default function Home() {
                     <div className="slider-header"><label>Tasa de fallos</label><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent)' }}>{fallos}%</span></div>
                     <input type="range" min={0} max={60} value={fallos} onChange={e => setFallos(+e.target.value)} /></div>
                   <div className="mb1 slider-group">
-                    <div className="slider-header"><label>Margen de ganancia</label><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent2)' }}>{margen}%</span></div>
-                    <input type="range" min={0} max={300} value={margen} onChange={e => setMargen(+e.target.value)} /></div>
+  <div className="slider-header">
+    <label>Margen de ganancia</label>
+    <span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent2)' }}>
+      {margen * 100}%
+    </span>
+  </div>
+  <input
+    type="number"
+    min={0}
+    max={3}
+    step={1}
+    value={margen}
+    onChange={e => setMargen(+e.target.value || 0)}
+    style={{
+      width: '100%',
+      padding: '6px 8px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      backgroundColor: 'white',
+      marginBottom: '8px' /* Espacio entre el input y los botones */
+    }}
+    placeholder="Ej: 4 = 400%"
+  />
+
+  {/* 🆕 BOTONES NUEVOS */}
+  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+    <button
+      type="button"
+      onClick={() => setMargen(3)}
+      style={{
+        padding: '4px 10px',
+        fontSize: 12,
+        border: 'none',
+        borderRadius: '4px',
+        backgroundColor: '#e0e0e0',
+        cursor: 'pointer'
+      }}
+    >
+      Mayorista 3x
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setMargen(4)}
+      style={{
+        padding: '4px 10px',
+        fontSize: 12,
+        border: 'none',
+        borderRadius: '4px',
+        backgroundColor: '#e0e0e0',
+        cursor: 'pointer'
+      }}
+    >
+      Minorista 4x
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setMargen(5)}
+      style={{
+        padding: '4px 10px',
+        fontSize: 12,
+        border: 'none',
+        borderRadius: '4px',
+        backgroundColor: '#e0e0e0',
+        cursor: 'pointer'
+      }}
+    >
+      Llavero 5x
+    </button>
+  </div>
+</div>
+
+
                   <div className="mb1"><label>Tarifa mano de obra ($/h)</label>
                     <div className="input-prefix"><span>$</span><input type="number" value={manoobra} min={0} step={0.01} onChange={e => setManoobra(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Horas de trabajo</label>
@@ -411,7 +483,7 @@ export default function Home() {
                       ['Amortización', fmt(amortiz)],
                       ['Mano de obra', fmt(labor)],
                       [`Costo con fallos (${fallos}%)`, fmt(conFallos)],
-                      [`Margen (${margen}%)`, fmt(precio - conFallos)]
+                      [`Margen (${margen*100}%)`, fmt(precio - conFallos)]
                     ] as [string, string][]).map(([k, v]) => (
                       <li key={k}><span>{k}</span><span>{v}</span></li>
                     ))}
