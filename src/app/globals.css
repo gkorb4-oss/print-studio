@@ -364,6 +364,22 @@ body.light .filter-chip:hover, body.light .filter-chip.on {
 .mes-filter { }
 .mes-filter label { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; display: block; }
 
+/* Estilos para botones, se adapta a modo claro/oscuro */
+.btn {
+  background-color: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  background-color: var(--bg-card);
+  opacity: 0.9;
+}
 
 
 @media (max-width: 680px) {
