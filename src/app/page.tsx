@@ -357,22 +357,22 @@ export default function Home() {
                 <div className="card">
                   <div className="card-title">Materiales e insumos</div>
                   <div className="mb1"><label>Costo de filamento ($ por gramo)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" value={filamento} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
+                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={filamento} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Gramos usados</label>
                     <input type="number" value={gramos} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
                   <div className="mb1"><label>Cambios de color (0.62g por cambio)</label>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <input type="number" value={cambiosColor} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
+                      <input type="number" inputMode="numeric" value={cambiosColor} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
                       {cambiosColor > 0 && <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>+{grCambios.toFixed(2)}g</span>}
                     </div>
                   </div>
                   <div className="mb1"><label>Insumos extras ($)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" value={insumos} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
+                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={insumos} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
                 </div>
                 <div className="card">
                   <div className="card-title">Costos operativos</div>
                   <div className="mb1"><label>Tiempo de impresión (horas)</label>
-                    <input type="number" value={horas} min={0} step={0.5} onChange={e => setHoras(+e.target.value)} /></div>
+                    <input type="number" inputMode="numeric" value={horas} min={0} step={0.5} onChange={e => setHoras(+e.target.value)} /></div>
                   <div style={{ background: 'var(--surface2)', border: '0.5px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '10px 14px', marginBottom: '0.75rem' }}>
                     <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 8 }}>Valores desde configuración</div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -383,7 +383,7 @@ export default function Home() {
                     <button className="btn btn-secondary btn-sm" style={{ marginTop: 10, fontSize: 11 }} onClick={() => goTab('config')}>Editar en configuración →</button>
                   </div>
                   <div className="mb1"><label>Amortización extra por trabajo ($)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" value={amortExtra} min={0} step={0.01} onChange={e => setAmortExtra(+e.target.value)} /></div></div>
+                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={amortExtra} min={0} step={0.01} onChange={e => setAmortExtra(+e.target.value)} /></div></div>
                 </div>
                 <div className="card">
                   <div className="card-title">Margen y riesgo</div>
@@ -397,13 +397,7 @@ export default function Home() {
       {margen * 100}%
     </span>
   </div>
-  <input
-    type="number"
-    min={0}
-    max={3}
-    step={1}
-    value={margen}
-    onChange={e => setMargen(+e.target.value || 0)}
+  <input type="number" inputMode="numeric" min={0} max={3} step={1} value={margen} onChange={e => setMargen(+e.target.value || 0)}
     style={{
       width: '100%',
       padding: '6px 8px',
@@ -466,9 +460,9 @@ export default function Home() {
 
 
                   <div className="mb1"><label>Tarifa mano de obra ($/h)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" value={manoobra} min={0} step={0.01} onChange={e => setManoobra(+e.target.value)} /></div></div>
+                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={manoobra} min={0} step={0.01} onChange={e => setManoobra(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Horas de trabajo</label>
-                    <input type="number" value={hsTrab} min={0} step={0.5} onChange={e => setHsTrab(+e.target.value)} /></div>
+                    <input type="number" inputMode="numeric" value={hsTrab} min={0} step={0.5} onChange={e => setHsTrab(+e.target.value)} /></div>
                 </div>
               </div>
               <div>
