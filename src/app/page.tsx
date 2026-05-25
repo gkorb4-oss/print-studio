@@ -191,7 +191,7 @@ export default function Home() {
   const labor     = manoobra * hsTrab;
   const base      = material + electrico + amortiz + labor;
   const conFallos = base * (1 + fallos / 100);
-  const precio    = conFallos * (1 + margen / 100);
+  const precio    = conFallos * (1 + margen);
   const ganancia  = precio - base;
 
   const guardarVenta = async () => {
@@ -307,7 +307,7 @@ export default function Home() {
     <>
       {/* ══════ NAV ══════ */}
       <nav>
-        <div className="logo">◈ Print Studio</div>
+        <div className="logo">KobCraft</div>
 
         {/* Desktop tabs */}
         <div className="nav-desktop">
@@ -366,27 +366,18 @@ export default function Home() {
                       {cambiosColor > 0 && <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>+{grCambios.toFixed(2)}g</span>}
                     </div>
                   </div>
-                  <div className="mb1"><label>Insumos extras ($)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={insumos} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
-                </div>
-                <div className="card">
-                  <div className="card-title">Costos operativos</div>
                   <div className="mb1"><label>Tiempo de impresión (horas)</label>
                     <input type="number" inputMode="numeric" value={horas} min={0} step={0.5} onChange={e => setHoras(+e.target.value)} /></div>
-                  <div style={{ background: 'var(--surface2)', border: '0.5px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '10px 14px', marginBottom: '0.75rem' }}>
-                    <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 8 }}>Valores desde configuración</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                      {[['Consumo impresora', config.watts + ' W'], ['Precio kWh', '$' + config.kwh], ['Amortización/h', '$' + amortH.toFixed(4)], ['Filamento/g', '$' + calcFilG(config).toFixed(4)]].map(([k, v]) => (
-                        <div key={k}><div style={{ fontSize: 10, color: 'var(--muted2)', marginBottom: 2 }}>{k}</div><div style={{ fontFamily: 'var(--mono)', fontSize: 13 }}>{v}</div></div>
-                      ))}
-                    </div>
-                    <button className="btn btn-secondary btn-sm" style={{ marginTop: 10, fontSize: 11 }} onClick={() => goTab('config')}>Editar en configuración →</button>
-                  </div>
+                </div>
+                <div className="card">
+                  <div className="card-title">Gastos extras</div>
+                  <div className="mb1"><label>Insumos extras ($)</label>
+                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={insumos} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Amortización extra por trabajo ($)</label>
                     <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={amortExtra} min={0} step={0.01} onChange={e => setAmortExtra(+e.target.value)} /></div></div>
                 </div>
                 <div className="card">
-                  <div className="card-title">Margen y riesgo</div>
+                  <div className="card-title">nMargen y riesgo</div>
                   <div className="mb1 slider-group">
                     <div className="slider-header"><label>Tasa de fallos</label><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent)' }}>{fallos}%</span></div>
                     <input type="range" min={0} max={60} value={fallos} onChange={e => setFallos(+e.target.value)} /></div>
