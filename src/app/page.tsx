@@ -110,6 +110,7 @@ export default function Home() {
   const [vDetalle, setVDetalle]       = useState('');
   const [vPrecio, setVPrecio]         = useState(0);
   const [vEstado, setVEstado]         = useState<EstadoVenta>('proceso');
+  const [vFecha, setVFecha]           = useState('');
   const [savingVenta, setSavingVenta] = useState(false);
 
   // Modal gasto
@@ -199,10 +200,10 @@ export default function Home() {
     setSavingVenta(true);
     await fetch('/api/ventas', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cliente: vCliente, detalle: vDetalle, precio: vPrecio, estado: vEstado }),
+      body: JSON.stringify({ cliente: vCliente, detalle: vDetalle, precio: vPrecio, estado: vEstado, fecha: vFecha || undefined }),
     });
     setSavingVenta(false);
-    setModalVenta(false); setVCliente(''); setVDetalle(''); setVPrecio(0); setVEstado('proceso');
+    setModalVenta(false); setVCliente(''); setVDetalle(''); setVPrecio(0); setVEstado('proceso'); setVFecha('');
     fetchVentas();
   };
   const cambiarEstado = async (id: number, estado: EstadoVenta) => {
@@ -435,7 +436,7 @@ export default function Home() {
           <>
             <div className="section-header">
               <div><div className="section-title">Ventas</div><div className="section-sub">Seguí el estado de cada pedido</div></div>
-              <button className="btn btn-primary" onClick={() => setModalVenta(true)}>+ Nueva venta</button>
+              <button className="btn btn-primary" onClick={() => { setVFecha(new Date().toISOString().split('T')[0]); setModalVenta(true); }}>+ Nueva venta</button>
             </div>
 
             {/* Filtro de mes */}
@@ -648,6 +649,7 @@ export default function Home() {
               <option value="proceso">En proceso</option><option value="impreso">Impreso</option>
               <option value="entregado">Entregado</option><option value="pagado">Pagado</option>
             </select></div>
+          <div className="mb1"><label>Fecha</label><input type="date" value={vFecha} onChange={e => setVFecha(e.target.value)} /></div>
           <div className="sep" />
           <div className="flex">
             <button className="btn btn-secondary" onClick={() => setModalVenta(false)}>Cancelar</button>

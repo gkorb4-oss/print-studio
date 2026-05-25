@@ -1,4 +1,4 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; };
 
 :root {
   --bg: #0f0f11;
@@ -15,8 +15,8 @@
   --danger: #ff5e57;
   --success: #4ecca3;
   --warn: #ffb347;
-  --font: 'rubik', sans-serif;
-  --mono: 'DM Mono', monospace;
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
   --radius: 12px;
   --radius-sm: 7px;
 }
@@ -44,8 +44,10 @@ body {
   color: var(--text);
   font-family: var(--font);
   min-height: 100vh;
-  font-size: 14px;
+  font-size: 16px;
   transition: background 0.2s, color 0.2s;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 /* NAV */
@@ -361,7 +363,6 @@ body.light .filter-chip:hover, body.light .filter-chip.on {
 .mobile-menu-item.active { color: var(--accent); background: rgba(232,255,71,0.05); }
 
 /* Filtro de mes */
-.mes-filter { }
 .mes-filter label { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; display: block; }
 
 /* Estilos para botones, se adapta a modo claro/oscuro */

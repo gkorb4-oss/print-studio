@@ -4,9 +4,7 @@ import { sql, initDB } from '@/lib/db';
 export async function GET() {
   try {
     await initDB();
-    const { rows } = await sql`
-      SELECT * FROM ventas ORDER BY fecha DESC;
-    `;
+    const { rows } = await sql`SELECT * FROM ventas ORDER BY fecha DESC;`;
     return NextResponse.json(rows);
   } catch (e) {
     console.error(e);
@@ -18,15 +16,17 @@ export async function POST(req: NextRequest) {
   try {
     await initDB();
     const body = await req.json();
-    const { cliente, detalle, precio, estado } = body;
+    const { cliente, detalle, precio, estado, fecha } = body;
 
     if (!cliente) {
       return NextResponse.json({ error: 'El cliente es requerido' }, { status: 400 });
     }
 
+    const fechaFinal = fecha || new Date().toISOString();
+
     const { rows } = await sql`
-      INSERT INTO ventas (cliente, detalle, precio, estado)
-      VALUES (${cliente}, ${detalle ?? ''}, ${precio ?? 0}, ${estado ?? 'proceso'})
+      INSERT INTO ventas (cliente, detalle, precio, estado, fecha)
+      VALUES (${cliente}, ${detalle ?? ''}, ${precio ?? 0}, ${estado ?? 'proceso'}, ${fechaFinal})
       RETURNING *;
     `;
     return NextResponse.json(rows[0], { status: 201 });
