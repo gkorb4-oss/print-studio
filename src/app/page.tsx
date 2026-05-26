@@ -648,7 +648,7 @@ export default function Home() {
           <div className="modal-title">Nueva venta</div>
           <div className="mb1"><label>Cliente</label><input type="text" value={vCliente} placeholder="Nombre del cliente" onChange={e => setVCliente(e.target.value)} /></div>
           <div className="mb1"><label>Detalle</label><textarea value={vDetalle} placeholder="Descripción…" onChange={e => setVDetalle(e.target.value)} /></div>
-          <div className="mb1"><label>Precio ($)</label><div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={vPrecio} min={0} step={0.01} onChange={e => setVPrecio(+e.target.value)} /></div></div>
+          <div className="mb1"><label>Precio ($)</label><div className="input-prefix"><span>$</span><input type="number" placeholder="0,00" inputMode="numeric" value={vPrecio || ''} min={0} step={0.01} onChange={e => setVPrecio(+e.target.value)} /></div></div>
           <div className="mb1"><label>Estado</label>
             <select value={vEstado} onChange={e => setVEstado(e.target.value as EstadoVenta)}>
               <option value="proceso">En proceso</option><option value="impreso">Impreso</option>
@@ -675,7 +675,7 @@ export default function Home() {
               <option value="envíos">Envíos / embalaje</option><option value="software">Software / suscripciones</option>
               <option value="otro">Otro</option>
             </select></div>
-          <div className="mb1"><label>Monto ($)</label><div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={gMonto} min={0} step={0.01} onChange={e => setGMonto(+e.target.value)} /></div></div>
+          <div className="mb1"><label>Monto ($)</label><div className="input-prefix"><span>$</span><input type="number" placeholder="0,00" inputMode="numeric" value={gMonto || ''} min={0} step={0.01} onChange={e => setGMonto(+e.target.value)} /></div></div>
           <div className="mb1"><label>Fecha</label><input type="date" value={gFecha} onChange={e => setGFecha(e.target.value)} /></div>
           <div className="sep" />
           <div className="flex">
