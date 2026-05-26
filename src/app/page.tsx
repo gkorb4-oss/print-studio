@@ -378,7 +378,7 @@ export default function Home() {
                     <div className="input-prefix"><span>$</span><input type="number" placeholder= "0" inputMode="numeric" value={amortExtra || ''} min={0} step={0.01} onChange={e => setAmortExtra(+e.target.value)} /></div></div>
                 </div>
                 <div className="card">
-                  <div className="card-title">nMargen y riesgo</div>
+                  <div className="card-title">Margen y riesgo</div>
                   <div className="mb1 slider-group">
                     <div className="slider-header"><label>Tasa de fallos</label><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent)' }}>{fallos}%</span></div>
                     <input type="range" min={0} max={60} value={fallos} onChange={e => setFallos(+e.target.value)} /></div>

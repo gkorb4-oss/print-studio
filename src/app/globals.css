@@ -152,10 +152,19 @@ textarea { resize: vertical; min-height: 72px; }
 
 /* BUTTONS */
 .btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-family: var(--font); font-size: 14px; font-weight: 700;
-  padding: 10px 20px; border-radius: var(--radius-sm);
-  cursor: pointer; transition: all 0.15s; border: none;
+  background-color: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  background-color: var(--bg-card);
+  opacity: 0.9;
 }
 .btn-primary { background: var(--accent); color: #111; }
 .btn-primary:hover { filter: brightness(0.9); }
