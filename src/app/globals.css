@@ -77,15 +77,15 @@ body.light nav {
 .nav-tab {
   background: none; border: none; cursor: pointer;
   font-family: var(--font); font-size: 14px; font-weight: 600;
-  color: #7b2cbf;
+  color: var(--accent2);
   padding: 0 1.25rem;
   height: 60px;
   border-bottom: 2px solid transparent;
   transition: color 0.2s, border-color 0.2s;
   white-space: nowrap;
 }
-.nav-tab:hover {color: #7b2cbf; }
-.nav-tab.active {color: #7b2cbf;; border-bottom-color: #7b2cbf; }
+.nav-tab:hover {color: var(--accent2); }
+.nav-tab.active {color: var(--accent2);; border-bottom-color: var(--accent2); }
 
 /* Botón de tema */
 .theme-btn {
