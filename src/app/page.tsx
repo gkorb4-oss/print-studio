@@ -190,9 +190,10 @@ export default function Home() {
   const electrico = elecH * horas;
   const amortiz   = amortH * horas + amortExtra;
   const labor     = manoobra * hsTrab;
-  const base      = material + electrico + amortiz + labor;
-  const conFallos = base * (1 + fallos / 100);
-  const precio    = conFallos * (1 + margen);
+  const costoBase = material + electrico + amortiz;
+  const fallosMonto = costoBase * (fallos / 100);
+  const base      = costoBase + fallosMonto + labor;
+  const precio    = base * margen;
   const ganancia  = precio - base;
 
   const guardarVenta = async () => {
@@ -407,8 +408,8 @@ export default function Home() {
                       ['Electricidad', fmt(electrico)],
                       ['Amortización', fmt(amortiz)],
                       ['Mano de obra', fmt(labor)],
-                      [`Costo con fallos (${fallos}%)`, fmt(conFallos)],
-                      [`Margen (${margen*100}%)`, fmt(precio - conFallos)]
+                      [`Costo con fallos (${fallos}%)`, fmt(fallosMonto)],
+                      [`Margen (${margen*100}%)`, fmt(precio - fallosMonto)]
                     ] as [string, string][]).map(([k, v]) => (
                       <li key={k}><span>{k}</span><span>{v}</span></li>
                     ))}
@@ -417,7 +418,7 @@ export default function Home() {
                 <div className="card mt1">
                   <div className="card-title">Desglose</div>
                   <div className="grid-2" style={{ gap: '0.75rem' }}>
-                    {[['Material', fmt(material), ''], ['Electricidad', fmt(electrico), ''], ['Amortización', fmt(amortiz), ''], ['Mano de obra', fmt(labor), ''], ['Costo base total', fmt(conFallos), 'accent'], ['Ganancia neta', fmt(ganancia), 'success']].map(([label, val, cls]) => (
+                    {[['Material', fmt(material), ''], ['Electricidad', fmt(electrico), ''], ['Amortización', fmt(amortiz), ''], ['Mano de obra', fmt(labor), ''], ['Costo base total', fmt(fallosMonto), 'accent'], ['Ganancia neta', fmt(ganancia), 'success']].map(([label, val, cls]) => (
                       <div className="stat" key={label}><div className="stat-label">{label}</div><div className={`stat-value${cls ? ' ' + cls : ''}`}>{val}</div></div>
                     ))}
                   </div>
