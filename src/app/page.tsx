@@ -358,24 +358,24 @@ export default function Home() {
                 <div className="card">
                   <div className="card-title">Materiales e insumos</div>
                   <div className="mb1"><label>Costo de filamento ($ por gramo)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={filamento} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
+                    <div className="input-prefix"><span>$</span><input type="number" placeholder= "0" inputMode="numeric" value={filamento || ''} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Gramos usados</label>
-                    <input type="number" inputMode="numeric" value={gramos} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
+                    <input type="number" placeholder= "0" inputMode="numeric" value={gramos || ''} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
                   <div className="mb1"><label>Cambios de color (0.62g por cambio)</label>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <input type="number" inputMode="numeric" value={cambiosColor} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
+                      <input type="number" placeholder= "0" inputMode="numeric" value={cambiosColor || ''} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
                       {cambiosColor > 0 && <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>+{grCambios.toFixed(2)}g</span>}
                     </div>
                   </div>
                   <div className="mb1"><label>Tiempo de impresión (horas)</label>
-                    <input type="number" inputMode="numeric" value={horas} min={0} step={0.5} onChange={e => setHoras(+e.target.value)} /></div>
+                    <input type="number" placeholder= "0" inputMode="numeric" value={horas || ''} min={0} step={0.5} onChange={e => setHoras(+e.target.value)} /></div>
                 </div>
                 <div className="card">
                   <div className="card-title">Gastos extras</div>
                   <div className="mb1"><label>Insumos extras ($)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={insumos} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
+                    <div className="input-prefix"><span>$</span><input type="number" placeholder= "0" inputMode="numeric" value={insumos || ''} min={0} step={0.01} onChange={e => setInsumos(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Amortización extra por trabajo ($)</label>
-                    <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={amortExtra} min={0} step={0.01} onChange={e => setAmortExtra(+e.target.value)} /></div></div>
+                    <div className="input-prefix"><span>$</span><input type="number" placeholder= "0" inputMode="numeric" value={amortExtra || ''} min={0} step={0.01} onChange={e => setAmortExtra(+e.target.value)} /></div></div>
                 </div>
                 <div className="card">
                   <div className="card-title">nMargen y riesgo</div>
@@ -393,7 +393,7 @@ export default function Home() {
                   <div className="mb1"><label>Tarifa mano de obra ($/h)</label>
                     <div className="input-prefix"><span>$</span><input type="number" inputMode="numeric" value={manoobra} min={0} step={0.01} onChange={e => setManoobra(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Horas de trabajo</label>
-                    <input type="number" inputMode="numeric" value={hsTrab} min={0} step={0.5} onChange={e => setHsTrab(+e.target.value)} /></div>
+                    <input type="number" placeholder= "0" inputMode="numeric" value={hsTrab || ''} min={0} step={0.5} onChange={e => setHsTrab(+e.target.value)} /></div>
                 </div>
               </div>
               <div>
