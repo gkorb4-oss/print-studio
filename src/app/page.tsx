@@ -422,7 +422,7 @@ export default function Home() {
                 <div className="card mt1">
                   <div className="card-title">Desglose</div>
                   <div className="grid-2" style={{ gap: '0.75rem' }}>
-                    {[['Material', fmt(material), ''], ['Electricidad', fmt(electrico), ''], ['Amortización', fmt(amortiz), ''], ['Mano de obra', fmt(labor), ''], ['Costo base total', fmt(fallosMonto), 'accent'], ['Ganancia neta', fmt(ganancia), 'success']].map(([label, val, cls]) => (
+                    {[['Material', fmt(material), ''], ['Electricidad', fmt(electrico), ''], ['Amortización', fmt(amortiz), ''], ['Mano de obra', fmt(labor), ''], ['Costo base total', fmt(base), 'accent'], ['Ganancia neta', fmt(ganancia), 'success']].map(([label, val, cls]) => (
                       <div className="stat" key={label}><div className="stat-label">{label}</div><div className={`stat-value${cls ? ' ' + cls : ''}`}>{val}</div></div>
                     ))}
                   </div>
