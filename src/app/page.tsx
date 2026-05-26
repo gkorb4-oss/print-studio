@@ -27,10 +27,14 @@ const fmtFecha = (iso: string) => {
 };
 const initiales = (str: string) =>
   str.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-const calcFilG   = (c: Config) => c.fil_kg / 1000;
-const calcElecH  = (c: Config) => (c.watts / 1000) * c.kwh;
-const calcAmortH = (c: Config) =>
-  c.amort_directa > 0 ? c.amort_directa : c.vida_util > 0 ? c.costo_imp / c.vida_util : 0;
+const calcFilG  = (c: Config) => parseFloat(String(c.fil_kg)) / 1000;
+const calcElecH = (c: Config) => (parseFloat(String(c.watts)) / 1000) * parseFloat(String(c.kwh));
+const calcAmortH = (c: Config) => {
+  const amort = parseFloat(String(c.amort_directa));
+  const costo = parseFloat(String(c.costo_imp));
+  const vida  = parseFloat(String(c.vida_util));
+  return amort > 0 ? amort : vida > 0 ? costo / vida : 0;
+};
 
 const estadoInfo: Record<EstadoVenta, { label: string; cls: string }> = {
   proceso:   { label: 'En proceso',  cls: 'chip-proceso'   },
