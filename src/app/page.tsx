@@ -725,39 +725,6 @@ export default function Home() {
           </>
         )}
 
-        {/* ══════ USUARIOS ══════ */}
-        {  (
-          <>
-            <div className="section-header">
-              <div><div className="section-title">Usuarios</div><div className="section-sub">Gestioná el acceso a la app</div></div>
-              <button className="btn btn-primary" onClick={() => { setUError(''); setModalUsuario(true); }}>+ Nuevo usuario</button>
-            </div>
-            {loading ? <div className="empty"><div className="spinner" /></div> : (
-              <div className="card">
-                <div className="card-title">Usuarios registrados</div>
-                {usuarios.length === 0 ? (
-                  <div className="empty"><div className="empty-icon">👤</div>No hay usuarios.</div>
-                ) : usuarios.map(u => (
-                  <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '0.5px solid var(--border)', flexWrap: 'wrap' }}>
-                    <div style={{ width: 36, height: 36, borderRadius: '50%', background: u.activo ? 'rgba(232,255,71,0.12)' : 'rgba(136,136,128,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 500, color: u.activo ? 'var(--accent)' : 'var(--muted)', flexShrink: 0 }}>
-                      {initiales(u.nombre)}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 120 }}>
-                      <div style={{ fontWeight: 500 }}>{u.nombre}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>{u.email}</div>
-                    </div>
-                    <div style={{ fontSize: 11, padding: '3px 10px', borderRadius: 20, background: u.activo ? 'rgba(78,204,163,0.12)' : 'rgba(255,94,87,0.1)', color: u.activo ? 'var(--success)' : 'var(--danger)' }}>
-                      {u.activo ? 'Activo' : 'Inactivo'}
-                    </div>
-                    <button className="btn btn-secondary btn-sm" onClick={() => toggleActivo(u.id, !u.activo)}>{u.activo ? 'Desactivar' : 'Activar'}</button>
-                    <button className="btn btn-secondary btn-sm" onClick={() => { setPwdUserId(u.id); setPwdNombre(u.nombre); setNewPwd(''); setModalPwd(true); }}>Contraseña</button>
-                    <button className="btn-icon" onClick={() => eliminarUsuario(u.id)}>✕</button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
       </main>
 
       {/* MODAL NUEVA VENTA */}
