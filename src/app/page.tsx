@@ -109,6 +109,7 @@ export default function Home() {
   const [cambiosColor, setCambiosColor] = useState(0);
   const [insumos, setInsumos]     = useState(0);
   const [horas, setHoras]         = useState(0);
+  const [minutos, setMinutos]     = useState(0);
   const [amortExtra, setAmortExtra] = useState(0);
   const [fallos, setFallos]       = useState(10);
   const [margen, setMargen]       = useState(4);
@@ -216,9 +217,10 @@ export default function Home() {
   const amortH   = calcAmortH(config);
   const grCambios = cambiosColor * 0.62;
   const totalGramos = gramos + grCambios;
+  const totalHoras = horas + minutos / 60;
   const material  = filamento * totalGramos + insumos;
-  const electrico = elecH * horas;
-  const amortiz   = amortH * horas + amortExtra;
+  const electrico = elecH * totalHoras;
+  const amortiz   = amortH * totalHoras + amortExtra;
   const labor     = manoobra * hsTrab;
   const costoBase = material + electrico + amortiz;
   const fallosMonto = costoBase * (fallos / 100);
@@ -412,7 +414,7 @@ export default function Home() {
           <>
             <div className="section-header">
               <div><div className="section-title">Cotizador</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
-              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setCambiosColor(0); setInsumos(0); setHoras(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setCambiosColor(0); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
             </div>
             <div className="grid-2">
               <div>
@@ -428,8 +430,19 @@ export default function Home() {
                       {cambiosColor > 0 && <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>+{grCambios.toFixed(2)}g</span>}
                     </div>
                   </div>
-                  <div className="mb1"><label>Tiempo de impresión (horas)</label>
-                    <input type="number" placeholder= "0" inputMode="numeric" value={horas || ''} min={0} step={0.5} onChange={e => setHoras(+e.target.value)} /></div>
+                  <div className="mb1"><label>Tiempo de impresión</label>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <div style={{ flex: 1 }}>
+                        <input type="number" placeholder="0" inputMode="numeric" value={horas || ''} min={0} step={1} onChange={e => setHoras(+e.target.value)} />
+                        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4, textAlign: 'center' }}>horas</div>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <input type="number" placeholder="0" inputMode="numeric" value={minutos || ''} min={0} max={59} step={1} onChange={e => setMinutos(Math.min(59, +e.target.value))} />
+                        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4, textAlign: 'center' }}>minutos</div>
+                      </div>
+                    </div>
+                    {(horas > 0 || minutos > 0) && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>Total: {totalHoras.toFixed(2)}h</div>}
+                  </div>
                 </div>
                 <div className="card">
                   <div className="card-title">Gastos extras</div>
