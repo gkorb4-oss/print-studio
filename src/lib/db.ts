@@ -52,4 +52,18 @@ export async function initDB() {
     INSERT INTO configuracion (id) VALUES (1)
     ON CONFLICT (id) DO NOTHING;
   `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS catalogo (
+      id         SERIAL PRIMARY KEY,
+      nombre     TEXT NOT NULL,
+      categoria  TEXT NOT NULL DEFAULT 'otras',
+      gramos     NUMERIC(10,2) NOT NULL DEFAULT 0,
+      tiempo     NUMERIC(10,2) NOT NULL DEFAULT 0,
+      costo      NUMERIC(12,2) NOT NULL DEFAULT 0,
+      precio     NUMERIC(12,2) NOT NULL DEFAULT 0,
+      notas      TEXT DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
 }

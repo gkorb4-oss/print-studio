@@ -14,10 +14,14 @@ interface Config {
   fil_kg: number; watts: number; kwh: number;
   costo_imp: number; vida_util: number; amort_directa: number;
 }
+interface Producto {
+  id: number; nombre: string; categoria: string;
+  gramos: number; tiempo: number; costo: number; precio: number; notas: string;
+}
 interface Usuario {
   id: number; nombre: string; email: string; activo: boolean; created_at: string;
 }
-type Tab = 'cotizador' | 'ventas' | 'gastos' | 'config' | 'usuarios';
+type Tab = 'cotizador' | 'ventas' | 'gastos' | 'config' | 'catalogo';
 type EstadoVenta = 'proceso' | 'impreso' | 'entregado' | 'pagado';
 
 const fmt = (n: number) => '$' + n.toFixed(2);
@@ -88,6 +92,9 @@ export default function Home() {
   const [gastos, setGastos]     = useState<Gasto[]>([]);
   const [config, setConfig]     = useState<Config>(EMPTY_CONFIG);
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [catalogo, setCatalogo]   = useState<Producto[]>([]);
+  const [filtroCat, setFiltroCat] = useState('todos');
+  const [busqueda, setBusqueda]   = useState('');
   const [filtro, setFiltro]     = useState('todos');
   const [loading, setLoading]   = useState(false);
   const [cfgSaved, setCfgSaved] = useState(false);
@@ -137,6 +144,19 @@ export default function Home() {
   const [savingUsuario, setSavingUsuario] = useState(false);
   const [uError, setUError]               = useState('');
 
+  // Modal catálogo
+  const [modalProducto, setModalProducto] = useState(false);
+  const [editandoId, setEditandoId]       = useState<number | null>(null);
+  const [pNombre, setPNombre]   = useState('');
+  const [pCat, setPCat]         = useState('hogar');
+  const [pGramos, setPGramos]   = useState(0);
+  const [pTiempo, setPTiempo]   = useState(0);
+  const [pCosto, setPCosto]     = useState(0);
+  const [pPrecio, setPPrecio]   = useState(0);
+  const [pNotas, setPNotas]     = useState('');
+  const [savingProd, setSavingProd] = useState(false);
+  const [prodError, setProdError]   = useState('');
+
   // Cambiar contraseña
   const [modalPwd, setModalPwd]   = useState(false);
   const [pwdUserId, setPwdUserId] = useState(0);
@@ -164,6 +184,12 @@ export default function Home() {
       setGastos(Array.isArray(d) ? d : []); setLoading(false);
     });
   }, []);
+  const fetchCatalogo = useCallback(() => {
+    setLoading(true);
+    fetch('/api/catalogo').then(r => r.json()).then((d: Producto[]) => {
+      setCatalogo(Array.isArray(d) ? d : []); setLoading(false);
+    });
+  }, []);
   const fetchUsuarios = useCallback(() => {
     setLoading(true);
     fetch('/api/usuarios').then(r => r.json()).then((d: Usuario[]) => {
@@ -175,6 +201,7 @@ export default function Home() {
     if (tab === 'ventas')   fetchVentas();
     if (tab === 'gastos')   fetchGastos();
     if (tab === 'config')   setCfgForm(config);
+    if (tab === 'catalogo') fetchCatalogo();
     if (tab === 'usuarios') fetchUsuarios();
   }, [tab]);
 
@@ -285,6 +312,36 @@ export default function Home() {
     setSavingPwd(false); setModalPwd(false); setNewPwd('');
   };
 
+  const abrirNuevoProducto = () => {
+    setEditandoId(null); setProdError('');
+    setPNombre(''); setPCat('hogar'); setPGramos(0); setPTiempo(0); setPCosto(0); setPPrecio(0); setPNotas('');
+    setModalProducto(true);
+  };
+  const abrirEditarProducto = (p: Producto) => {
+    setEditandoId(p.id); setProdError('');
+    setPNombre(p.nombre); setPCat(p.categoria); setPGramos(p.gramos);
+    setPTiempo(p.tiempo); setPCosto(p.costo); setPPrecio(p.precio); setPNotas(p.notas ?? '');
+    setModalProducto(true);
+  };
+  const guardarProducto = async () => {
+    if (!pNombre.trim()) { setProdError('Ingresá el nombre del producto.'); return; }
+    setSavingProd(true); setProdError('');
+    const body = JSON.stringify({ nombre: pNombre, categoria: pCat, gramos: pGramos, tiempo: pTiempo, costo: pCosto, precio: pPrecio, notas: pNotas });
+    const res = editandoId
+      ? await fetch(`/api/catalogo/${editandoId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body })
+      : await fetch('/api/catalogo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    const data = await res.json();
+    setSavingProd(false);
+    if (!res.ok) { setProdError(data.error); return; }
+    setModalProducto(false); setEditandoId(null);
+    setPNombre(''); setPCat('hogar'); setPGramos(0); setPTiempo(0); setPCosto(0); setPPrecio(0); setPNotas('');
+    fetchCatalogo();
+  };
+  const eliminarProducto = async (id: number) => {
+    if (!confirm('¿Eliminar este producto?')) return;
+    await fetch(`/api/catalogo/\${id}`, { method: 'DELETE' }); fetchCatalogo();
+  };
+
   // Stats ventas (con filtro de mes)
   const mesesVentas = getMesesDisponibles(ventas);
   const ventasPorMes = filtroMesVentas === 'todos' ? ventas
@@ -306,7 +363,7 @@ export default function Home() {
 
   const tabLabels: Record<Tab, string> = {
     cotizador: '🧮 Cotizador', ventas: '📦 Ventas',
-    gastos: '💸 Gastos', config: '⚙ Config', usuarios: '👥 Usuarios',
+    gastos: '💸 Gastos', config: '⚙ Config', catalogo: '📋 Catálogo',
   };
 
   return (
@@ -317,7 +374,7 @@ export default function Home() {
 
         {/* Desktop tabs */}
         <div className="nav-desktop">
-          {(['cotizador','ventas','gastos','config','usuarios'] as Tab[]).map(t => (
+          {(['cotizador','ventas','gastos','catalogo','config'] as Tab[]).map(t => (
             <button key={t} className={`nav-tab${tab === t ? ' active' : ''}`} onClick={() => goTab(t)}>
               {tabLabels[t]}
             </button>
@@ -341,7 +398,7 @@ export default function Home() {
       {/* Menú desplegable móvil */}
       {menuOpen && (
         <div className="mobile-menu">
-          {(['cotizador','ventas','gastos','config','usuarios'] as Tab[]).map(t => (
+          {(['cotizador','ventas','gastos','catalogo','config'] as Tab[]).map(t => (
             <button key={t} className={`mobile-menu-item${tab === t ? ' active' : ''}`} onClick={() => goTab(t)}>
               {tabLabels[t]}
             </button>
@@ -607,6 +664,68 @@ export default function Home() {
           </>
         )}
 
+        {/* ══════ CATÁLOGO ══════ */}
+        {tab === 'catalogo' && (
+          <>
+            <div className="section-header">
+              <div><div className="section-title">Catálogo</div><div className="section-sub">Productos cotizados y listos para vender</div></div>
+              <button className="btn btn-primary" onClick={abrirNuevoProducto}>+ Nuevo producto</button>
+            </div>
+
+            {/* Buscador */}
+            <div className="mb1">
+              <input type="text" placeholder="🔍 Buscar producto..." value={busqueda} onChange={e => setBusqueda(e.target.value)}
+                style={{ maxWidth: 360 }} />
+            </div>
+
+            {/* Filtro categoría */}
+            <div className="filter-row mb1">
+              {['todos','hogar','oficina','organizacion','funkos','llaveros','otras'].map(c => (
+                <div key={c} className={`filter-chip${filtroCat === c ? ' on' : ''}`} onClick={() => setFiltroCat(c)}>
+                  {c === 'todos' ? 'Todos' : c.charAt(0).toUpperCase() + c.slice(1)}
+                </div>
+              ))}
+            </div>
+
+            {loading ? <div className="empty"><div className="spinner" /></div> : (() => {
+              const filtrados = catalogo
+                .filter(p => filtroCat === 'todos' || p.categoria === filtroCat)
+                .filter(p => !busqueda || p.nombre.toLowerCase().includes(busqueda.toLowerCase()) || p.notas?.toLowerCase().includes(busqueda.toLowerCase()));
+              return filtrados.length === 0 ? (
+                <div className="empty"><div className="empty-icon">📋</div>No hay productos{busqueda ? ` para "${busqueda}"` : ' en esta categoría'}.</div>
+              ) : (
+                <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                  {/* Header */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 60px 60px 90px 90px 72px', gap: 12, padding: '10px 16px', borderBottom: '0.5px solid var(--border)', background: 'var(--surface2)' }}>
+                    {['Producto','Categoría','Gramos','Tiempo','Costo','Precio',''].map((h, i) => (
+                      <div key={i} style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', textAlign: i >= 2 ? 'right' : 'left' }}>{h}</div>
+                    ))}
+                  </div>
+                  <div className="scrollable" style={{ maxHeight: 480 }}>
+                    {filtrados.map((p, idx) => (
+                      <div key={p.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 60px 60px 90px 90px 72px', gap: 12, padding: '12px 16px', borderBottom: idx < filtrados.length - 1 ? '0.5px solid var(--border)' : 'none', alignItems: 'center' }}>
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: 14 }}>{p.nombre}</div>
+                          {p.notas && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{p.notas}</div>}
+                        </div>
+                        <div><span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'var(--surface2)', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{p.categoria}</span></div>
+                        <div style={{ fontFamily: 'var(--mono)', fontSize: 13, textAlign: 'right' }}>{p.gramos}g</div>
+                        <div style={{ fontFamily: 'var(--mono)', fontSize: 13, textAlign: 'right' }}>{p.tiempo}h</div>
+                        <div style={{ fontFamily: 'var(--mono)', fontSize: 13, textAlign: 'right', color: 'var(--danger)' }}>${Number(p.costo).toFixed(2)}</div>
+                        <div style={{ fontFamily: 'var(--mono)', fontSize: 14, textAlign: 'right', color: 'var(--accent)', fontWeight: 700 }}>${Number(p.precio).toFixed(2)}</div>
+                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                          <button className="btn-icon" title="Editar" onClick={() => abrirEditarProducto(p)}>✏️</button>
+                          <button className="btn-icon" title="Eliminar" onClick={() => eliminarProducto(p.id)}>✕</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+          </>
+        )}
+
         {/* ══════ USUARIOS ══════ */}
         {tab === 'usuarios' && (
           <>
@@ -681,6 +800,37 @@ export default function Home() {
           <div className="flex">
             <button className="btn btn-secondary" onClick={() => setModalGasto(false)}>Cancelar</button>
             <button className="btn btn-primary ml-auto" onClick={guardarGasto} disabled={savingGasto}>{savingGasto ? 'Guardando...' : 'Guardar'}</button>
+          </div>
+        </div>
+      </div>
+
+      {/* MODAL NUEVO/EDITAR PRODUCTO */}
+      <div className={`modal-overlay${modalProducto ? ' open' : ''}`} onClick={e => { if (e.target === e.currentTarget) setModalProducto(false); }}>
+        <div className="modal">
+          <div className="modal-title">{editandoId ? 'Editar producto' : 'Nuevo producto'}</div>
+          <div className="mb1"><label>Nombre</label><input type="text" value={pNombre} placeholder="Ej: Soporte para celular" onChange={e => setPNombre(e.target.value)} /></div>
+          <div className="mb1"><label>Categoría</label>
+            <select value={pCat} onChange={e => setPCat(e.target.value)}>
+              <option value="hogar">Hogar</option>
+              <option value="oficina">Oficina</option>
+              <option value="organizacion">Organización</option>
+              <option value="funkos">Funkos</option>
+              <option value="llaveros">Llaveros</option>
+              <option value="otras">Otras</option>
+            </select>
+          </div>
+          <div className="grid-2" style={{ gap: '0.75rem' }}>
+            <div><label>Gramos</label><input type="text" inputMode="decimal" value={pGramos || ''} placeholder="0" onChange={e => setPGramos(+e.target.value)} /></div>
+            <div><label>Tiempo (horas)</label><input type="text" inputMode="decimal" value={pTiempo || ''} placeholder="0" onChange={e => setPTiempo(+e.target.value)} /></div>
+            <div><label>Costo ($)</label><div className="input-prefix"><span>$</span><input type="text" inputMode="decimal" value={pCosto || ''} placeholder="0" onChange={e => setPCosto(+e.target.value)} /></div></div>
+            <div><label>Precio venta ($)</label><div className="input-prefix"><span>$</span><input type="text" inputMode="decimal" value={pPrecio || ''} placeholder="0" onChange={e => setPPrecio(+e.target.value)} /></div></div>
+          </div>
+          <div className="mb1" style={{ marginTop: '0.75rem' }}><label>Notas (opcional)</label><textarea value={pNotas} placeholder="Descripción, materiales, variantes..." onChange={e => setPNotas(e.target.value)} /></div>
+          {prodError && <div style={{ background: 'rgba(255,94,87,0.1)', border: '0.5px solid rgba(255,94,87,0.3)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', fontSize: 13, color: 'var(--danger)', marginBottom: '1rem' }}>{prodError}</div>}
+          <div className="sep" />
+          <div className="flex">
+            <button className="btn btn-secondary" onClick={() => setModalProducto(false)}>Cancelar</button>
+            <button className="btn btn-primary ml-auto" onClick={guardarProducto} disabled={savingProd}>{savingProd ? 'Guardando...' : 'Guardar producto'}</button>
           </div>
         </div>
       </div>
