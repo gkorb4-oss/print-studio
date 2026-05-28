@@ -202,7 +202,6 @@ export default function Home() {
     if (tab === 'gastos')   fetchGastos();
     if (tab === 'config')   setCfgForm(config);
     if (tab === 'catalogo') fetchCatalogo();
-    if (tab === 'usuarios') fetchUsuarios();
   }, [tab]);
 
   const goTab = (t: Tab) => { setTab(t); setMenuOpen(false); };
@@ -727,7 +726,7 @@ export default function Home() {
         )}
 
         {/* ══════ USUARIOS ══════ */}
-        {tab === 'usuarios' && (
+        {  (
           <>
             <div className="section-header">
               <div><div className="section-title">Usuarios</div><div className="section-sub">Gestioná el acceso a la app</div></div>
