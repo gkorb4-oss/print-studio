@@ -340,7 +340,7 @@ export default function Home() {
   };
   const eliminarProducto = async (id: number) => {
     if (!confirm('¿Eliminar este producto?')) return;
-    await fetch(`/api/catalogo/\${id}`, { method: 'DELETE' }); fetchCatalogo();
+    await fetch(`/api/catalogo/${id}`, { method: 'DELETE' }); fetchCatalogo();
   };
 
   // Stats ventas (con filtro de mes)
