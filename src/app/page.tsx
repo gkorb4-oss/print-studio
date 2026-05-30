@@ -218,15 +218,16 @@ export default function Home() {
   const grCambios = cambiosColor * 0.62;
   const totalGramos = gramos + grCambios;
   const totalHoras = horas + minutos / 60;
-  const material  = filamento * totalGramos + insumos;
-  const electrico = elecH * totalHoras;
-  const amortiz   = amortH * totalHoras + amortExtra;
-  const labor     = manoobra * hsTrab;
-  const costoBase = material + electrico + amortiz;
+  const material    = filamento * totalGramos;
+  const electrico   = elecH * totalHoras;
+  const amortiz     = amortH * totalHoras;
+  const labor       = manoobra * hsTrab;
+  const costoBase   = material + electrico + amortiz;
   const fallosMonto = costoBase * (fallos / 100);
-  const base      = costoBase + fallosMonto + labor;
-  const precio    = base * margen;
-  const ganancia  = precio - base;
+  const conMargen   = (costoBase + fallosMonto) * margen;
+  const precio      = conMargen + labor + insumos + amortExtra;
+  const base        = costoBase + fallosMonto + labor + insumos + amortExtra;
+  const ganancia    = precio - base;
 
   const guardarVenta = async () => {
     if (!vCliente.trim()) return alert('Ingresá el nombre del cliente.');
@@ -472,8 +473,22 @@ export default function Home() {
               </div>
               <div>
                 <div className="result-box">
-                  <div className="card-title" style={{ marginBottom: '0.5rem' }}>Precio sugerido</div>
-                  <div className="result-total">{fmt(precio)}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
+                    <div>
+                      <div className="card-title" style={{ marginBottom: '0.5rem' }}>Precio sugerido</div>
+                      <div className="result-total">{fmt(precio)}</div>
+                    </div>
+                  </div>
+                  {/* <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                      <div style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.06em', minWidth: 48 }}>10% OFF</div>
+                      <div style={{ fontFamily: 'var(--mono)', fontSize: 18, fontWeight: 700, color: 'var(--accent2)' }}>{fmt(precio * 0.9)}</div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                      <div style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.06em', minWidth: 48 }}>15% OFF</div>
+                      <div style={{ fontFamily: 'var(--mono)', fontSize: 18, fontWeight: 700, color: 'var(--accent3)' }}>{fmt(precio * 0.85)}</div>
+                    </div>
+                  </div> */}
                   <ul className="result-breakdown">
                     {([
                       [`Material + insumos (${totalGramos.toFixed(2)}g)`, fmt(material)],
