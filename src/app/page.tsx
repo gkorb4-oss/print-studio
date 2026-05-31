@@ -13,6 +13,7 @@ interface Gasto {
 interface Config {
   fil_kg: number; watts: number; kwh: number;
   costo_imp: number; vida_util: number; amort_directa: number;
+  desc1: number; desc2: number;
 }
 interface Producto {
   id: number; nombre: string; categoria: string;
@@ -50,7 +51,7 @@ const catColors: Record<string, string> = {
   material: '#a8f080', equipo: '#64a0ff', insumos: '#ffb347',
   electricidad: '#ff8c61', 'envíos': '#c8a0f0', software: '#4ecca3', otro: '#888880',
 };
-const EMPTY_CONFIG: Config = { fil_kg: 0, watts: 0, kwh: 0, costo_imp: 0, vida_util: 2000, amort_directa: 0 };
+const EMPTY_CONFIG: Config = { fil_kg: 0, watts: 0, kwh: 0, costo_imp: 0, vida_util: 2000, amort_directa: 0, desc1: 10, desc2: 15 };
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
@@ -115,6 +116,7 @@ export default function Home() {
   const [margen, setMargen]       = useState(4);
   const [manoobra, setManoobra]   = useState(1000);
   const [hsTrab, setHsTrab]       = useState(0);
+  const [descSlider, setDescSlider] = useState(0);
 
   // Modal venta
   const [modalVenta, setModalVenta]   = useState(false);
@@ -415,7 +417,7 @@ export default function Home() {
           <>
             <div className="section-header">
               <div><div className="section-title">Cotizador</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
-              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setCambiosColor(0); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setCambiosColor(0); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setDescSlider(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
             </div>
             <div className="grid-2">
               <div>
@@ -478,18 +480,38 @@ export default function Home() {
                       <div className="card-title" style={{ marginBottom: '0.5rem' }}>Precio sugerido</div>
                       <div className="result-total">{fmt(precio)}</div>
                     </div>
-                  </div>
-                  {/* <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                      <div style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.06em', minWidth: 48 }}>10% OFF</div>
-                      <div style={{ fontFamily: 'var(--mono)', fontSize: 18, fontWeight: 700, color: 'var(--accent2)' }}>{fmt(precio * 0.9)}</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end', justifyContent: 'flex-end' }}>
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                        <div style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.06em', minWidth: 52 }}>{config.desc1 ?? 10}% OFF</div>
+                        <div style={{ fontFamily: 'var(--mono)', fontSize: 18, fontWeight: 700, color: 'var(--accent2)' }}>{fmt(precio * (1 - (config.desc1 ?? 10) / 100))}</div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                        <div style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.06em', minWidth: 52 }}>{config.desc2 ?? 15}% OFF</div>
+                        <div style={{ fontFamily: 'var(--mono)', fontSize: 18, fontWeight: 700, color: 'var(--accent3)' }}>{fmt(precio * (1 - (config.desc2 ?? 15) / 100))}</div>
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                      <div style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.06em', minWidth: 48 }}>15% OFF</div>
-                      <div style={{ fontFamily: 'var(--mono)', fontSize: 18, fontWeight: 700, color: 'var(--accent3)' }}>{fmt(precio * 0.85)}</div>
+                  </div>
+
+                  {/* Slider de precio personalizado */}
+                {/*   <div style={{ marginTop: 16, paddingTop: 14, borderTop: '0.5px solid var(--border)', paddingLeft: 2, paddingRight: 2}}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                      <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 700 }}>Descuento personalizado</span>
+                      <span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: descSlider > 0 ? 'var(--warn)' : 'var(--muted2)', fontWeight: 700 }}>{descSlider}%</span>
+                    </div>
+                    <input type="range" min={0} max={50} value={descSlider} onChange={e => setDescSlider(+e.target.value)} style={{ width: '100%' }} />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10 }}>
+                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                        {descSlider > 0 ? `Precio con ${descSlider}% de descuento` : 'Mové el slider para ver el precio con descuento'}
+                      </span>
+                      {descSlider > 0 && (
+                        <span style={{ fontFamily: 'var(--mono)', fontSize: 22, fontWeight: 700, color: 'var(--warn)' }}>
+                          {fmt(precio * (1 - descSlider / 100))}
+                        </span>
+                      )}
                     </div>
                   </div> */}
-                  <ul className="result-breakdown">
+
+                  <ul className="result-breakdown" style={{ marginTop: 14 }}>
                     {([
                       [`Material + insumos (${totalGramos.toFixed(2)}g)`, fmt(material)],
                       ...(cambiosColor > 0 ? [[`  ↳ Cambios de color (${cambiosColor}×0.62g)`, fmt(filamento * grCambios)]] : []),
