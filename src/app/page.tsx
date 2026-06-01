@@ -99,11 +99,11 @@ export default function Home() {
   const CATS_DEFAULT = ['hogar','oficina','organizacion','funkos','llaveros'];
   const [catsExtra, setCatsExtra] = useState<{id:number, nombre:string}[]>([]);
   const [nuevaCat, setNuevaCat]   = useState('');
-  const todasCats = [...new Set([...CATS_DEFAULT, ...catsExtra.map(c => c.nombre)])]
+  const todasCats = Array.from(new Set([...CATS_DEFAULT, ...catsExtra.map(c => c.nombre)]))
     .filter(c => c !== 'otras')
     .sort((a, b) => a.localeCompare(b, 'es'))
     .concat(['otras']);
-
+    
   const fetchCategorias = useCallback(() => {
     fetch('/api/categorias').then(r => r.json()).then((d: {id:number, nombre:string}[]) => {
       setCatsExtra(Array.isArray(d) ? d : []);
