@@ -96,6 +96,33 @@ export default function Home() {
   const [catalogo, setCatalogo]   = useState<Producto[]>([]);
   const [filtroCat, setFiltroCat] = useState('todos');
   const [busqueda, setBusqueda]   = useState('');
+  const CATS_DEFAULT = ['hogar','oficina','organizacion','funkos','llaveros','otras'];
+  const [catsExtra, setCatsExtra] = useState<{id:number, nombre:string}[]>([]);
+  const [nuevaCat, setNuevaCat]   = useState('');
+  const todasCats = [...CATS_DEFAULT, ...catsExtra.map(c => c.nombre)];
+
+  const fetchCategorias = useCallback(() => {
+    fetch('/api/categorias').then(r => r.json()).then((d: {id:number, nombre:string}[]) => {
+      setCatsExtra(Array.isArray(d) ? d : []);
+    });
+  }, []);
+
+  const agregarCategoria = async () => {
+    const cat = nuevaCat.trim().toLowerCase();
+    if (!cat || todasCats.includes(cat)) { setNuevaCat(''); return; }
+    await fetch('/api/categorias', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: cat }),
+    });
+    setNuevaCat('');
+    fetchCategorias();
+    setPCat(cat);
+  };
+
+  const eliminarCategoria = async (id: number) => {
+    await fetch(`/api/categorias/${id}`, { method: 'DELETE' });
+    fetchCategorias();
+  };
   const [filtro, setFiltro]     = useState('todos');
   const [loading, setLoading]   = useState(false);
   const [cfgSaved, setCfgSaved] = useState(false);
@@ -173,6 +200,9 @@ export default function Home() {
         setConfig(data); setFilamento(calcFilG(data)); setCfgForm(data);
       }
     });
+    fetch('/api/categorias').then(r => r.json()).then((d: {id:number, nombre:string}[]) => {
+      setCatsExtra(Array.isArray(d) ? d : []);
+    });
   }, []);
 
   const fetchVentas = useCallback(() => {
@@ -204,7 +234,7 @@ export default function Home() {
     if (tab === 'ventas')   fetchVentas();
     if (tab === 'gastos')   fetchGastos();
     if (tab === 'config')   setCfgForm(config);
-    if (tab === 'catalogo') fetchCatalogo();
+    if (tab === 'catalogo') { fetchCatalogo(); fetchCategorias(); }
   }, [tab]);
 
   const goTab = (t: Tab) => { setTab(t); setMenuOpen(false); };
@@ -729,7 +759,7 @@ export default function Home() {
 
             {/* Filtro categoría */}
             <div className="filter-row mb1">
-              {['todos','hogar','oficina','organizacion','funkos','llaveros','otras'].map(c => (
+              {['todos', ...todasCats].map(c => (
                 <div key={c} className={`filter-chip${filtroCat === c ? ' on' : ''}`} onClick={() => setFiltroCat(c)}>
                   {c === 'todos' ? 'Todos' : c.charAt(0).toUpperCase() + c.slice(1)}
                 </div>
@@ -827,13 +857,29 @@ export default function Home() {
           <div className="mb1"><label>Nombre</label><input type="text" value={pNombre} placeholder="Ej: Soporte para celular" onChange={e => setPNombre(e.target.value)} /></div>
           <div className="mb1"><label>Categoría</label>
             <select value={pCat} onChange={e => setPCat(e.target.value)}>
-              <option value="hogar">Hogar</option>
-              <option value="oficina">Oficina</option>
-              <option value="organizacion">Organización</option>
-              <option value="funkos">Funkos</option>
-              <option value="llaveros">Llaveros</option>
-              <option value="otras">Otras</option>
-            </select>
+                {todasCats.map(c => (
+                  <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+                ))}
+              </select>
+          </div>
+          {/* Agregar nueva categoría */}
+          <div className="mb1">
+            <label>Nueva categoría</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input type="text" value={nuevaCat} placeholder="Ej: miniaturas" onChange={e => setNuevaCat(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && agregarCategoria()} />
+              <button className="btn btn-secondary btn-sm" style={{ whiteSpace: 'nowrap' }} onClick={agregarCategoria}>+ Agregar</button>
+            </div>
+            {catsExtra.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                {catsExtra.map(c => (
+                  <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--surface2)', borderRadius: 20, padding: '3px 10px', fontSize: 12 }}>
+                    <span>{c.nombre.charAt(0).toUpperCase() + c.nombre.slice(1)}</span>
+                    <button onClick={() => eliminarCategoria(c.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: 12, padding: 0, lineHeight: 1 }}>✕</button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <div className="grid-2" style={{ gap: '0.75rem' }}>
             <div><label>Gramos</label><input type="text" inputMode="decimal" value={pGramos || ''} placeholder="0" onChange={e => setPGramos(+e.target.value)} /></div>

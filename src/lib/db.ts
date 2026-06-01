@@ -44,8 +44,17 @@ export async function initDB() {
       costo_imp       NUMERIC(12,2) NOT NULL DEFAULT 0,
       vida_util       NUMERIC(10,2) NOT NULL DEFAULT 2000,
       amort_directa   NUMERIC(12,4) NOT NULL DEFAULT 0,
+      desc1           NUMERIC(5,2)  NOT NULL DEFAULT 10,
+      desc2           NUMERIC(5,2)  NOT NULL DEFAULT 15,
       updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `;
+
+  await sql`
+    ALTER TABLE configuracion ADD COLUMN IF NOT EXISTS desc1 NUMERIC(5,2) NOT NULL DEFAULT 10;
+  `;
+  await sql`
+    ALTER TABLE configuracion ADD COLUMN IF NOT EXISTS desc2 NUMERIC(5,2) NOT NULL DEFAULT 15;
   `;
 
   await sql`
@@ -63,6 +72,14 @@ export async function initDB() {
       costo      NUMERIC(12,2) NOT NULL DEFAULT 0,
       precio     NUMERIC(12,2) NOT NULL DEFAULT 0,
       notas      TEXT DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS categorias_catalogo (
+      id         SERIAL PRIMARY KEY,
+      nombre     TEXT NOT NULL UNIQUE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `;
