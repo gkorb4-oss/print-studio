@@ -493,7 +493,7 @@ export default function Home() {
                     <div className="slider-header"><label>Tasa de fallos</label><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent)' }}>{fallos}%</span></div>
                     <input type="range" min={0} max={60} value={fallos} onChange={e => setFallos(+e.target.value)} /></div>
                  <div className="mb1"><label>Margen de ganancia</label>
-                    <div className="input-prefix"><span>x</span><input type="text" inputMode="decimal" min={0} max={30} step={0.01} value={margen} onChange={e => { const val = e.target.value.replace(',', '.'); const num = !isNaN(parseFloat(val)) ? parseFloat(val) : 0; setMargen(Math.max(0, Math.min(30, num))); }} onKeyPress={e => /[0-9,.]/.test(e.key) || e.preventDefault()} /></div></div>
+                    <div className="input-prefix"><span>x</span><input type="text" inputMode="decimal" min={0} max={30} step={0.01} value={margen} onChange={e => { let val = e.target.value; if (/^[0-9,.]*$/.test(val)) { val = val.replace(',', '.'); const num = !isNaN(parseFloat(val)) ? Math.max(0, Math.min(30, parseFloat(val))) : ''; setMargen(e.target.value); } }} onKeyPress={e => /[0-9,.]/.test(e.key) || e.preventDefault()} /></div></div>
                     <div className="mb1" style={{display:'flex', gap:'8px', marginTop:'4px'}}>
                     <button type="button" className="btn" onClick={()=>setMargen(3)}>Mayorista 3x</button>
                     <button type="button" className="btn" onClick={()=>setMargen(4)}>Minorista 4x</button>
