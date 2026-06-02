@@ -493,7 +493,7 @@ export default function Home() {
                     <div className="slider-header"><label>Tasa de fallos</label><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--accent)' }}>{fallos}%</span></div>
                     <input type="range" min={0} max={60} value={fallos} onChange={e => setFallos(+e.target.value)} /></div>
                  <div className="mb1"><label>Margen de ganancia</label>
-                    <div className="input-prefix"><span>x</span><input type="number" inputMode="decimal" min={0} max={30} step={1} value={margen} onChange={e => setMargen(+e.target.value || 0)} /></div></div>
+                    <div className="input-prefix"><span>x</span><input type="number" inputMode="decimal" min={0} max={30} step={1} value={margen || ''} placeholder="0" onChange={e => setMargen(+e.target.value || 0)} /></div></div>
                     <div className="mb1" style={{display:'flex', gap:'8px', marginTop:'4px'}}>
                     <button type="button" className="btn" onClick={()=>setMargen(3)}>Mayorista 3x</button>
                     <button type="button" className="btn" onClick={()=>setMargen(4)}>Minorista 4x</button>
