@@ -138,7 +138,7 @@ export default function Home() {
   const [filamento, setFilamento] = useState(0);
   const [gramos, setGramos]       = useState(0);
   const [cambiosColor, setCambiosColor] = useState(0);
-  const [insumos, setInsumos]     = useState(0);
+  const [insumos, setInsumos]     = useState(700);
   const [horas, setHoras]         = useState(0);
   const [minutos, setMinutos]     = useState(0);
   const [amortExtra, setAmortExtra] = useState(0);
