@@ -53,6 +53,57 @@ const catColors: Record<string, string> = {
 };
 const EMPTY_CONFIG: Config = { fil_kg: 0, watts: 0, kwh: 0, costo_imp: 0, vida_util: 2000, amort_directa: 0, desc1: 10, desc2: 15 };
 
+// Evalúa expresiones matemáticas simples de forma segura (sin eval)
+function evalExpr(expr: string): number {
+  const clean = expr.replace(/\s/g, '').replace(/,/g, '.');
+  if (!clean) return 0;
+  // Solo permite números, operadores y paréntesis
+  if (!/^[\d+\-*/().]+$/.test(clean)) return NaN;
+  try {
+    // Parser recursivo de descenso
+    let pos = 0;
+    const peek = () => clean[pos];
+    const consume = () => clean[pos++];
+    const parseNum = (): number => {
+      let s = '';
+      if (peek() === '-') s += consume();
+      while (peek() && /[\d.]/.test(peek())) s += consume();
+      return parseFloat(s);
+    };
+    const parseExpr = (): number => {
+      let left = parseTerm();
+      while (peek() === '+' || peek() === '-') {
+        const op = consume();
+        const right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    };
+    const parseTerm = (): number => {
+      let left = parseFactor();
+      while (peek() === '*' || peek() === '/') {
+        const op = consume();
+        const right = parseFactor();
+        left = op === '*' ? left * right : left / right;
+      }
+      return left;
+    };
+    const parseFactor = (): number => {
+      if (peek() === '(') {
+        consume(); // (
+        const val = parseExpr();
+        consume(); // )
+        return val;
+      }
+      return parseNum();
+    };
+    const result = parseExpr();
+    return isFinite(result) ? Math.max(0, result) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
 function getMesesDisponibles(items: { fecha: string }[]) {
@@ -137,6 +188,7 @@ export default function Home() {
   // Cotizador
   const [filamento, setFilamento] = useState(0);
   const [gramos, setGramos]       = useState(0);
+  const [gramosExpr, setGramosExpr] = useState('');
   const [cambiosColor, setCambiosColor] = useState(0);
   const [insumos, setInsumos]     = useState(700);
   const [horas, setHoras]         = useState(0);
@@ -450,7 +502,7 @@ export default function Home() {
           <>
             <div className="section-header">
               <div><div className="section-title">Cotizador</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
-              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setCambiosColor(0); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setDescSlider(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setGramosExpr(''); setCambiosColor(0); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setDescSlider(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
             </div>
             <div className="grid-2">
               <div>
@@ -459,7 +511,27 @@ export default function Home() {
                   <div className="mb1"><label>Costo de filamento ($ por gramo)</label>
                     <div className="input-prefix"><span>$</span><input type="number" placeholder= "0" inputMode="numeric" value={filamento || ''} min={0} step={0.0001} onChange={e => setFilamento(+e.target.value)} /></div></div>
                   <div className="mb1"><label>Gramos usados</label>
-                    <input type="number" placeholder= "0" inputMode="numeric" value={gramos || ''} min={0} step={1} onChange={e => setGramos(+e.target.value)} /></div>
+                    <input
+                      type="text" inputMode="decimal"
+                      placeholder="0 — ej: 300+10 o (2*150)+5"
+                      value={gramosExpr}
+                      onChange={e => {
+                        setGramosExpr(e.target.value);
+                        const val = evalExpr(e.target.value);
+                        if (!isNaN(val)) setGramos(val);
+                      }}
+                      onBlur={() => {
+                        const val = evalExpr(gramosExpr);
+                        if (!isNaN(val) && val > 0) setGramosExpr(val.toFixed(2));
+                        else if (!gramosExpr) setGramos(0);
+                      }}
+                    />
+                    {gramosExpr && evalExpr(gramosExpr) > 0 && gramosExpr !== evalExpr(gramosExpr).toFixed(2) && (
+                      <div style={{ fontSize: 11, color: 'var(--accent)', marginTop: 4, fontFamily: 'var(--mono)' }}>
+                        = {evalExpr(gramosExpr).toFixed(2)}g
+                      </div>
+                    )}
+                  </div>
                   <div className="mb1"><label>Cambios de color (0.62g por cambio)</label>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       <input type="number" placeholder= "0" inputMode="numeric" value={cambiosColor || ''} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
