@@ -513,7 +513,7 @@ export default function Home() {
                   <div className="mb1"><label>Gramos usados</label>
                     <input
                       type="text" inputMode="decimal"
-                      placeholder="0 — ej: 300+10 o (2*150)+5"
+                      placeholder="0"
                       value={gramosExpr}
                       onChange={e => {
                         setGramosExpr(e.target.value);
