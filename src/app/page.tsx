@@ -190,10 +190,7 @@ export default function Home() {
   const [gramos, setGramos]       = useState(0);
   const [gramosExpr, setGramosExpr] = useState('');
   const [cambiosColor, setCambiosColor] = useState(0);
-<<<<<<< HEAD
   const [cambiosColorExpr, setCambiosColorExpr] = useState('');
-=======
->>>>>>> c428cbefbf7d77ccd344f4e5bd6c900a94a8ff63
   const [insumos, setInsumos]     = useState(700);
   const [horas, setHoras]         = useState(0);
   const [minutos, setMinutos]     = useState(0);
@@ -506,11 +503,7 @@ export default function Home() {
           <>
             <div className="section-header">
               <div><div className="section-title">Cotizador</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
-<<<<<<< HEAD
               <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setGramosExpr(''); setCambiosColor(0); setCambiosColorExpr(''); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setDescSlider(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
-=======
-              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setGramosExpr(''); setCambiosColor(0); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setDescSlider(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
->>>>>>> c428cbefbf7d77ccd344f4e5bd6c900a94a8ff63
             </div>
             <div className="grid-2">
               <div>
@@ -521,11 +514,7 @@ export default function Home() {
                   <div className="mb1"><label>Gramos usados</label>
                     <input
                       type="text" inputMode="decimal"
-<<<<<<< HEAD
                       placeholder="0 — ej: 300+10 o (2*150)+5"
-=======
-                      placeholder="0"
->>>>>>> c428cbefbf7d77ccd344f4e5bd6c900a94a8ff63
                       value={gramosExpr}
                       onChange={e => {
                         setGramosExpr(e.target.value);
@@ -545,7 +534,6 @@ export default function Home() {
                     )}
                   </div>
                   <div className="mb1"><label>Cambios de color (0.62g por cambio)</label>
-<<<<<<< HEAD
                     <input
                       type="text" inputMode="decimal"
                       placeholder="0 — ej: 10/3 o 2+1"
@@ -566,12 +554,6 @@ export default function Home() {
                         {cambiosColorExpr && cambiosColorExpr !== cambiosColor.toFixed(2) && `= ${cambiosColor.toFixed(2)} cambios · `}+{grCambios.toFixed(2)}g
                       </div>
                     )}
-=======
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <input type="number" placeholder= "0" inputMode="numeric" value={cambiosColor || ''} min={0} step={1} onChange={e => setCambiosColor(+e.target.value)} />
-                      {cambiosColor > 0 && <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>+{grCambios.toFixed(2)}g</span>}
-                    </div>
->>>>>>> c428cbefbf7d77ccd344f4e5bd6c900a94a8ff63
                   </div>
                   <div className="mb1"><label>Tiempo de impresión</label>
                     <div style={{ display: 'flex', gap: 8 }}>
