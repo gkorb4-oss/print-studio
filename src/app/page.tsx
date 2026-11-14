@@ -407,6 +407,29 @@ export default function Home() {
     setPNombre(''); setPCat('hogar'); setPGramos(0); setPTiempo(0); setPCosto(0); setPPrecio(0); setPNotas('');
     setModalProducto(true);
   };
+
+  const cotizarACatalogo = () => {
+    setEditandoId(null);
+    setProdError('');
+    setPNombre('');
+    setPCat('hogar');
+    setPGramos(Number(totalGramos.toFixed(2)));
+    setPTiempo(Number(totalHoras.toFixed(2)));
+    setPCosto(Number(base.toFixed(2)));
+    setPPrecio(Number(precio.toFixed(2)));
+    setPNotas(cambiosColor > 0 ? `Incluye ${cambiosColor} cambios de color` : '');
+    setModalProducto(true);
+  };
+
+  const cotizarAVenta = () => {
+    setVCliente('');
+    setVDetalle(`Impresión 3D (${totalGramos.toFixed(2)}g · ${totalHoras.toFixed(2)}h)`);
+    setVPrecio(Number(precio.toFixed(2)));
+    setVEstado('proceso');
+    setVFecha(new Date().toISOString().split('T')[0]);
+    setModalVenta(true);
+  };
+
   const abrirEditarProducto = (p: Producto) => {
     setEditandoId(p.id); setProdError('');
     setPNombre(p.nombre); setPCat(p.categoria); setPGramos(p.gramos);
@@ -503,7 +526,7 @@ export default function Home() {
           <>
             <div className="section-header">
               <div><div className="section-title">Cotizador</div><div className="section-sub">Calculá el precio de venta sugerido</div></div>
-              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setGramosExpr(''); setCambiosColor(0); setCambiosColorExpr(''); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(40); setManoobra(0); setHsTrab(0); setDescSlider(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => { setGramos(0); setGramosExpr(''); setCambiosColor(0); setCambiosColorExpr(''); setInsumos(0); setHoras(0); setMinutos(0); setAmortExtra(0); setFallos(10); setMargen(3); setManoobra(1000); setHsTrab(0); setDescSlider(0); setFilamento(calcFilG(config)); }}>Limpiar</button>
             </div>
             <div className="grid-2">
               <div>
@@ -614,25 +637,6 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Slider de precio personalizado */}
-                {/*   <div style={{ marginTop: 16, paddingTop: 14, borderTop: '0.5px solid var(--border)', paddingLeft: 2, paddingRight: 2}}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 700 }}>Descuento personalizado</span>
-                      <span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: descSlider > 0 ? 'var(--warn)' : 'var(--muted2)', fontWeight: 700 }}>{descSlider}%</span>
-                    </div>
-                    <input type="range" min={0} max={50} value={descSlider} onChange={e => setDescSlider(+e.target.value)} style={{ width: '100%' }} />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10 }}>
-                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-                        {descSlider > 0 ? `Precio con ${descSlider}% de descuento` : 'Mové el slider para ver el precio con descuento'}
-                      </span>
-                      {descSlider > 0 && (
-                        <span style={{ fontFamily: 'var(--mono)', fontSize: 22, fontWeight: 700, color: 'var(--warn)' }}>
-                          {fmt(precio * (1 - descSlider / 100))}
-                        </span>
-                      )}
-                    </div>
-                  </div> */}
-
                   <ul className="result-breakdown" style={{ marginTop: 14 }}>
                     {([
                       [`Material + insumos (${totalGramos.toFixed(2)}g)`, fmt(material)],
@@ -646,7 +650,28 @@ export default function Home() {
                       <li key={k}><span>{k}</span><span>{v}</span></li>
                     ))}
                   </ul>
+
+                  {/* BOTONES DE ACCIÓN RÁPIDA */}
+                  <div style={{ display: 'flex', gap: 10, marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border2)' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ flex: 1 }}
+                      onClick={cotizarACatalogo}
+                    >
+                      📋 Guardar en Catálogo
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={{ flex: 1 }}
+                      onClick={cotizarAVenta}
+                    >
+                      📦 Registrar Venta
+                    </button>
+                  </div>
                 </div>
+
                 <div className="card mt1">
                   <div className="card-title">Desglose</div>
                   <div className="grid-2" style={{ gap: '0.75rem' }}>
@@ -654,10 +679,6 @@ export default function Home() {
                       <div className="stat" key={label}><div className="stat-label">{label}</div><div className={`stat-value${cls ? ' ' + cls : ''}`}>{val}</div></div>
                     ))}
                   </div>
-                </div>
-                <div className="card mt1" style={{ background: 'rgba(232,255,71,0.03)', borderColor: 'rgba(232,255,71,0.12)' }}>
-                  <div className="card-title">¿Cómo usar este precio?</div>
-                  <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.7 }}>Anotá el precio y registrá la venta manualmente desde <strong style={{ color: 'var(--text)' }}>Ventas</strong>.</p>
                 </div>
               </div>
             </div>
